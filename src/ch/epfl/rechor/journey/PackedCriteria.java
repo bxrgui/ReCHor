@@ -5,7 +5,7 @@ import ch.epfl.rechor.Preconditions;
 public class PackedCriteria {
     private PackedCriteria(){}
 
-    //TODO: peut étre verifier si les entrée ou retourn d'heure sont correcte au format entre -240 (inclus) et 2880 (exclu)
+    //TODO: peut étre verifier si les entrée ou sortie sont correcte au format entre -240 (inclus) et 2880 (exclu)
 
     public static long pack(int arrMins, int changes, int payload){
         Preconditions.checkArgument(arrMins < 2880);
@@ -14,14 +14,12 @@ public class PackedCriteria {
 
         arrMins += 240; // on le rend positifs sinon problème avec la manipulation de bits
 
-        long contenu = 0b0000000000000000000000000000000000000000000000000000000000000000;
+        long contenu = 0L;
         contenu = (contenu | (long) arrMins << 39);
         contenu = (contenu | (long) changes << 32);
         contenu = (contenu | (long) payload);
         return contenu;
     }
-
-    //TODO: verifier les masks et la manipulation de bits
 
     public static boolean hasDepMins(long criteria){
         long mask = 0b111111111 << 51; 
@@ -35,14 +33,14 @@ public class PackedCriteria {
         long mask = 0b11111111111 << 51;
         // on extrait les bits de l'emplacement de l'heure de départ et on les décales pour les faire correspondre à un int
         long heure = (criteria & mask) >> 51;
-        return (int)(heure); //TODO: peut étre ajouter -240
+        return (int)(heure-240); //TODO: voir si le -240 est nécessaire 
     }
 
     public static int arrMins(long criteria){
         long mask = 0b11111111111 << 39;
         // on extrait les bits de l'emplacement de l'heure d'arrivé et on les décales pour les faire correspondre à un int
         long heure = (criteria & mask) >> 39;
-        return (int)(heure); //TODO: peut étre ajouter -240
+        return (int)(heure-240); //TODO: voir si le -240 est nécessaire 
     }
 
     public static int changes(long criteria){
@@ -60,7 +58,6 @@ public class PackedCriteria {
     public static boolean dominatesOrIsEqual(long criteria1, long criteria2){
 
         //"lève une IllegalArgumentException l'un des ensembles de critères possède une heure de départ mais l'autre pas,"
-        //TODO: à voir si il veulent une bicondition donc inverse de xor ou si il veulent  
         Preconditions.checkArgument(!(hasDepMins(criteria1) ^ hasDepMins(criteria2)));
 
         // triplet 1

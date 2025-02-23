@@ -26,7 +26,7 @@ public final class IcalBuilder {
         DESCRIPTION;
     }
 
-    IcalBuilder add(Name name, String value){
+    public IcalBuilder add(Name name, String value){
         // ajout des lignes de text "plié" 
         text.append(plieText(name.name() + ":" + value))
         .append("\r\n");
@@ -34,7 +34,7 @@ public final class IcalBuilder {
         return this;
     }
 
-    IcalBuilder add(Name name, LocalDateTime dateTime){
+    public IcalBuilder add(Name name, LocalDateTime dateTime){
         // permet d'écrire la suite de charactère selon le pattern comme exigé dans la consign
         String formattedDate = dateTime.format(DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss"));
 
@@ -44,7 +44,7 @@ public final class IcalBuilder {
         return this;
     }
 
-    IcalBuilder begin(Component component){
+    public IcalBuilder begin(Component component){
         // simnple ajout de Begin et du Composant
         text.append(Name.BEGIN.name()).append(":").append(component.name())
         .append("\r\n");
@@ -54,7 +54,7 @@ public final class IcalBuilder {
         return this;
     }
 
-    IcalBuilder end(){
+    public IcalBuilder end(){
         // s'assure que la list contient un composant begin
         Preconditions.checkArgument(!ComopnentList.isEmpty());
         // ajout de begin avec le dernier composant ajouter donc le plus récent
@@ -66,7 +66,7 @@ public final class IcalBuilder {
         return this;
     }
 
-    String build(){
+    public String build(){
         // s'assure qu'il n'y a plus d'evement commencé par Begin
         Preconditions.checkArgument(ComopnentList.isEmpty());
         return text.toString();
