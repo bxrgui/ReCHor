@@ -61,7 +61,7 @@ public final class IcalBuilder {
         Preconditions.checkArgument(!ComopnentList.isEmpty());
     
         // enlever le composant qui a été terminer de la list 
-        Component lastComponent = ComopnentList.remove(ComopnentList.size() - 1);
+        Component lastComponent = ComopnentList.removeLast();
     
         // ajout de End avec le dernier composant ajouter donc le plus récent
         text.append(Name.END.name()).append(":").append(lastComponent.name()).append("\r\n");
