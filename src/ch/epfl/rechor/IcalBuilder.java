@@ -26,6 +26,8 @@ public final class IcalBuilder {
         DESCRIPTION;
     }
 
+    //TODO: voir quand mettre un retour à la ligne à la fin d'une manipulation de text
+
     public IcalBuilder add(Name name, String value){
         // ajout des lignes de text "plié" 
         text.append(plieText(name.name() + ":" + value))
@@ -57,14 +59,16 @@ public final class IcalBuilder {
     public IcalBuilder end(){
         // s'assure que la list contient un composant begin
         Preconditions.checkArgument(!ComopnentList.isEmpty());
-        // ajout de begin avec le dernier composant ajouter donc le plus récent
-        text.append(Name.BEGIN.name()).append(":").append(ComopnentList.getLast().name())
-        .append("\r\n");
+    
         // enlever le composant qui a été terminer de la list 
-        ComopnentList.remove(ComopnentList.size());
-        // return l'instance de construction
+        Component lastComponent = ComopnentList.remove(ComopnentList.size() - 1);
+    
+        // ajout de End avec le dernier composant ajouter donc le plus récent
+        text.append(Name.END.name()).append(":").append(lastComponent.name()).append("\r\n");
+    
         return this;
     }
+    
 
     public String build(){
         // s'assure qu'il n'y a plus d'evement commencé par Begin
@@ -74,17 +78,18 @@ public final class IcalBuilder {
 
     // méthode rajouter 
     // "plie" les lignes de text comme demandé dans la consignes du 3.1
-    private String plieText(String textLine){
+    private String plieText(String textLine) {
         StringBuilder stock = new StringBuilder();
-        // tant que la ligne dépasse les 75 character on reitère
-        while (textLine.length() > 75){
-            // on ajoute les premier 75 charactère et on fait un retour à la ligne
+        
+        // tant que la ligne dépasse 75 caractères
+        while (textLine.length() > 75) {
             stock.append(textLine, 0, 75).append("\r\n ");
-            //on enlève les 75 charactère ajouté pour pas les répéter
-            textLine.substring(75);
+            textLine = textLine.substring(75); // soustrait les ligne 
         }
-        // rajout d'un retour à la ligne
+    
+        // Ajoute la fin du texte restant
+        stock.append(textLine);
+        
         return stock.toString();
-
     }
 }

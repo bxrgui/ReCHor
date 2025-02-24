@@ -6,6 +6,9 @@ import org.junit.jupiter.api.Test;
 
 public class MyPackedCriteriaTest {
 
+
+    //TODO: lancé les test et corriger
+
     @Test
     void pack_validValues_shouldPackCorrectly() {
         long packed = PackedCriteria.pack(600, 5, 12345);
