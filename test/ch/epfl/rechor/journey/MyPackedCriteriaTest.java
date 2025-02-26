@@ -49,6 +49,9 @@ public class MyPackedCriteriaTest {
     @Test
     void withoutDepMins_shouldRemoveDepartureTime() {
         long packedWithDep = PackedCriteria.withDepMins(PackedCriteria.pack(700, 2, 42), 500);
+
+        assertTrue(PackedCriteria.hasDepMins(packedWithDep));
+
         long packedWithoutDep = PackedCriteria.withoutDepMins(packedWithDep);
 
         assertFalse(PackedCriteria.hasDepMins(packedWithoutDep));

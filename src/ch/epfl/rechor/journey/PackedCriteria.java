@@ -22,35 +22,35 @@ public class PackedCriteria {
     }
 
     public static boolean hasDepMins(long criteria){
-        long mask = 0b111111111 << 51; 
+        long mask = 0b11111111111L << 51; 
         // return false si l'information à l'emplacement des 62 à 51 bits est vide
-        return (criteria & mask) != 0; 
+        return (criteria & mask) != 0b0L; 
     }
 
     public static int depMins(long criteria){
         Preconditions.checkArgument(hasDepMins(criteria));
 
-        long mask = 0b11111111111 << 51;
+        long mask = 0b11111111111L << 51;
         // on extrait les bits de l'emplacement de l'heure de départ et on les décales pour les faire correspondre à un int
         long heure = (criteria & mask) >> 51;
         return (int)(heure-240); //TODO: voir si le -240 est nécessaire 
     }
 
     public static int arrMins(long criteria){
-        long mask = 0b11111111111 << 39;
+        long mask = 0b11111111111L << 39; 
         // on extrait les bits de l'emplacement de l'heure d'arrivé et on les décales pour les faire correspondre à un int
-        long heure = (criteria & mask) >> 39;
-        return (int)(heure-240); //TODO: voir si le -240 est nécessaire 
+        long heure = (criteria & mask) >>> 39; // changement en >>> car problème de sign avant
+        return (int)(heure-240) ; //TODO: voir si le -240 est nécessaire 
     }
 
     public static int changes(long criteria){
-        long mask = 0b111111 << 32;
+        long mask = 0b111111L << 32;
         long changement = (criteria & mask) >> 32;
         return (int)(changement); 
     }
 
     public static int payload(long criteria){
-        long mask = 0b111111111;
+        long mask = 0b1111111111111111111111111111111;
         long chargeUtile = (criteria & mask);
         return (int)(chargeUtile); 
     }
@@ -75,7 +75,7 @@ public class PackedCriteria {
     }
 
     public static long withoutDepMins(long criteria){
-        long mask = 0b11111111111 << 51;
+        long mask = ~(0b11111111111L << 51); // fait l'inverse d'un mask pour suprimer seulement les bits de dep
         return (mask & criteria);
     }
 
@@ -86,11 +86,9 @@ public class PackedCriteria {
     }
 
     public static long withAdditionalChange(long criteria){
-        // on s'assure qu'il dépasse pas la charge 
-        //TODO: voir si nécessair
-        Preconditions.checkArgument(changes(criteria)+1 < 128);
-        // on peut eventuelement utiliser un mask mais je ne sais pas si c'est nécessair
-        return criteria+1;
+        // on décale les bits pour correspondre à la fenetre des bits de changement et on ajoute
+        long bitForChange = 0b1L << 32;
+        return criteria + bitForChange;
     }
 
     public static long withPayload(long criteria, int payload1){
