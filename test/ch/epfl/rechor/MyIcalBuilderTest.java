@@ -74,7 +74,7 @@ public class MyIcalBuilderTest {
         String longSummary = "Ce texte dépasse deux fois les 75 caractères pour tester le pliage de ligne automatique dans la norme iCalendar pour verifier si le pliage ce fait sur des texts plus longs.";
         builder.add(IcalBuilder.Name.DESCRIPTION, longSummary);
 
-        String expected = "DESCRIPTION:Ce texte dépasse deux fois les 75 caractères pour tester le pli\r\n age de ligne automatique dans la norme iCalendar pour verifier si le pliage\r\n  ce fait sur des texts plus longs.\r\n";
+        String expected = "DESCRIPTION:Ce texte dépasse deux fois les 75 caractères pour tester le pli\r\n age de ligne automatique dans la norme iCalendar pour verifier si le pliag\r\n e ce fait sur des texts plus longs.\r\n";
         assertEquals(expected, builder.build());
     }
 

@@ -78,11 +78,14 @@ public final class IcalBuilder {
     // "plie" les lignes de text comme demandé dans la consignes du 3.1
     private String plieText(String textLine) {
         StringBuilder stock = new StringBuilder();
+        int countSpace = 0; // 
         
         // tant que la ligne dépasse 75 caractères
-        while (textLine.length() > 75) {
-            stock.append(textLine, 0, 75).append("\r\n ");
-            textLine = textLine.substring(75); // soustrait les ligne 
+        while (textLine.length() + countSpace > 75) {
+            
+            stock.append(textLine, 0, 75-countSpace).append("\r\n ");
+            textLine = textLine.substring(75 - countSpace); // soustrait les ligne 
+            countSpace = 1; // on met à 1 pour prendre en compte l'éspace après le retour à la ligne
         }
     
         // Ajoute la fin du texte restant
