@@ -41,17 +41,13 @@ public class Bits32_24_8Test {
     public void testInvalidBits24ThrowsException() {
         int invalidBits24 = 0x1000000; // dépasse 24 bits (0xFFFFFF)
         int validBits8 = 0;
-        assertThrows(IllegalArgumentException.class, () -> {
-            Bits32_24_8.pack(invalidBits24, validBits8);
-        }, "Une valeur de bits24 dépassant 24 bits devrait lancer une exception");
+        assertThrows(IllegalArgumentException.class, () -> Bits32_24_8.pack(invalidBits24, validBits8), "Une valeur de bits24 dépassant 24 bits devrait lancer une exception");
     }
 
     @Test
     public void testInvalidBits8ThrowsException() {
         int validBits24 = 0;
         int invalidBits8 = 0x100; // dépasse 8 bits (0xFF)
-        assertThrows(IllegalArgumentException.class, () -> {
-            Bits32_24_8.pack(validBits24, invalidBits8);
-        }, "Une valeur de bits8 dépassant 8 bits devrait lancer une exception");
+        assertThrows(IllegalArgumentException.class, () -> Bits32_24_8.pack(validBits24, invalidBits8), "Une valeur de bits8 dépassant 8 bits devrait lancer une exception");
     }
 }
