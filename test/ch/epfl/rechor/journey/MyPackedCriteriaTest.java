@@ -30,11 +30,18 @@ public class MyPackedCriteriaTest {
 
     @Test
     void hasDepMins_shouldReturnCorrectValue() {
-        long packedWithDep = PackedCriteria.withDepMins(PackedCriteria.pack(700, 2, 42), 500);
+        long packedWithDep = PackedCriteria.withDepMins(PackedCriteria.pack(700, 2, 42), 2880-1); // voir avec 0 a la place de 500
         long packedWithoutDep = PackedCriteria.pack(800, 3, 99);
 
         assertTrue(PackedCriteria.hasDepMins(packedWithDep));
         assertFalse(PackedCriteria.hasDepMins(packedWithoutDep));
+    }
+
+    @Test
+    void hasSmallestDepMins_shouldReturnCorrectValue() {
+        long packedWithDep = PackedCriteria.withDepMins(PackedCriteria.pack(700, 2, 42), -240); 
+
+        assertTrue(PackedCriteria.hasDepMins(packedWithDep)); 
     }
 
     @Test
@@ -49,20 +56,18 @@ public class MyPackedCriteriaTest {
     @Test
     void withoutDepMins_shouldRemoveDepartureTime() {
         long packedWithDep = PackedCriteria.withDepMins(PackedCriteria.pack(700, 2, 42), 500);
-
         assertTrue(PackedCriteria.hasDepMins(packedWithDep));
 
         long packedWithoutDep = PackedCriteria.withoutDepMins(packedWithDep);
-
         assertFalse(PackedCriteria.hasDepMins(packedWithoutDep));
     }
 
     @Test
     void withAdditionalChange_shouldIncreaseChanges() {
-        long packed = PackedCriteria.pack(800, 1, 100);
+        long packed = PackedCriteria.pack(800, 11, 100);
         long updated = PackedCriteria.withAdditionalChange(packed);
 
-        assertEquals(2, PackedCriteria.changes(updated));
+        assertEquals(12, PackedCriteria.changes(updated));
     }
 
     @Test
@@ -75,11 +80,12 @@ public class MyPackedCriteriaTest {
 
     @Test
     void dominatesOrIsEqual_correctComparisons() {
-        long criteria1 = PackedCriteria.withDepMins(PackedCriteria.pack(500, 2, 42), 300);
-        long criteria2 = PackedCriteria.withDepMins(PackedCriteria.pack(550, 3, 42), 320);
+        long criteria1 = PackedCriteria.withDepMins(PackedCriteria.pack(540, 1, 42), 485);
+        long criteria2 = PackedCriteria.withDepMins(PackedCriteria.pack(540, 2, 42), 480);
 
         assertTrue(PackedCriteria.dominatesOrIsEqual(criteria1, criteria1));
         assertFalse(PackedCriteria.dominatesOrIsEqual(criteria2, criteria1));
+        assertTrue(PackedCriteria.dominatesOrIsEqual(criteria1, criteria2));
     }
 
     @Test
@@ -87,6 +93,9 @@ public class MyPackedCriteriaTest {
         long criteriaWithDep = PackedCriteria.withDepMins(PackedCriteria.pack(500, 2, 42), 300);
         long criteriaWithoutDep = PackedCriteria.pack(550, 3, 42);
 
+        assertFalse(PackedCriteria.hasDepMins(criteriaWithoutDep));
+
+        assertTrue(PackedCriteria.dominatesOrIsEqual(criteriaWithoutDep, criteriaWithoutDep));
         assertThrows(IllegalArgumentException.class, () -> PackedCriteria.dominatesOrIsEqual(criteriaWithDep, criteriaWithoutDep));
     }
 

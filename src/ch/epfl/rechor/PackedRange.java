@@ -26,8 +26,8 @@ public class PackedRange {
 
     // on décale les bit pour écraser la portée qui nous permet d'obtenir la borne inferieur
     public static int startInclusive(int interval){
-        int hardBit = interval >> 8;
-        return  hardBit & 0xFFFFFF; // mask de 24 bits pour éviter qu'il garde son sign
+        int hardBit = interval >>> 8;
+        return  hardBit ; 
     }
 
     // on peut simplement utiliser les méthode existante en addition la porté et la borne inférieur pour trouver la borne superieur

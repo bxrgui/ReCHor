@@ -26,8 +26,6 @@ public final class IcalBuilder {
         DESCRIPTION;
     }
 
-    //TODO: voir quand mettre un retour à la ligne à la fin d'une manipulation de text
-
     public IcalBuilder add(Name name, String value){
         // ajout des lignes de text "plié" 
         text.append(plieText(name.name() + ":" + value))
