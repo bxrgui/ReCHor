@@ -16,6 +16,7 @@ public class PackedCriteria {
         contenu = (contenu | (long) arrMins << 39);
         contenu = (contenu | (long) changes << 32);
         contenu = (contenu | (long) payload);
+
         return contenu;
     }
 
@@ -43,7 +44,7 @@ public class PackedCriteria {
     }
 
     public static int changes(long criteria){
-        long mask = 0b11111111L << 32;
+        long mask = 0b1111111L << 32; 
         long changement = (criteria & mask) >> 32;
         return (int)(changement); 
     }
