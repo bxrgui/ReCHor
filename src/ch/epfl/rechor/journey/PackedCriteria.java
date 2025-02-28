@@ -9,6 +9,7 @@ public class PackedCriteria {
         Preconditions.checkArgument(arrMins < 2880);
         Preconditions.checkArgument(arrMins >= -240);
         Preconditions.checkArgument(changes < (1<<7));
+        Preconditions.checkArgument(changes >= 0);
 
         arrMins += 240; // on le rend positifs sinon problème avec la manipulation de bits
 
