@@ -27,7 +27,7 @@ public final class IcalBuilder {
     }
 
     public IcalBuilder add(Name name, String value){
-        // ajout des lignes de text "plié" 
+        // ajout des lignes de text "plié"
         text.append(plieText(name.name() + ":" + value))
         .append("\r\n");
         // return l'instance de construction
@@ -74,23 +74,23 @@ public final class IcalBuilder {
         return text.toString();
     }
 
-    // méthode rajouter 
+    // méthode rajouter
     // "plie" les lignes de text comme demandé dans la consignes du 3.1
     private String plieText(String textLine) {
         StringBuilder stock = new StringBuilder();
-        int countSpace = 0; // 
-        
+        int countSpace = 0; //
+
         // tant que la ligne dépasse 75 caractères
         while (textLine.length() + countSpace > 75) {
-            
+
             stock.append(textLine, 0, 75-countSpace).append("\r\n ");
-            textLine = textLine.substring(75 - countSpace); // soustrait les ligne 
+            textLine = textLine.substring(75 - countSpace); // soustrait les ligne
             countSpace = 1; // on met à 1 pour prendre en compte l'éspace après le retour à la ligne
         }
-    
+
         // Ajoute la fin du texte restant
         stock.append(textLine);
-        
+
         return stock.toString();
     }
 }

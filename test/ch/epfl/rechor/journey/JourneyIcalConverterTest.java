@@ -53,5 +53,6 @@ public class JourneyIcalConverterTest {
         Journey.Leg leg9 = new Journey.Leg.Transport(bulle4,LocalDateTime.of(2025,2,18,17,50),gruyeres,LocalDateTime.of(2025,2,18,17,57),List.of(),Vehicle.TRAIN,"IR 15","Luzern");
 
         return new Journey(List.of(leg1,leg2,leg3,leg4,leg5,leg6,leg7,leg8,leg9));
+
     }
 }

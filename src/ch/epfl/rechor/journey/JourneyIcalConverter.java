@@ -37,11 +37,11 @@ public class JourneyIcalConverter {
         // Ajout de DTEND : date d'arrivée
         builder.add(Name.DTEND,journey.arrTime());
         // Ajout de SUMMARY : génération puis ajout du sommaire
-        builder.add(Name.SUMMARY, " " + journey.legs().getFirst().depStop().name() + " → " +
-                journey.legs().getLast().arrStop().name() + " ");
+        builder.add(Name.SUMMARY, journey.legs().getFirst().depStop().name() + " → " +
+                journey.legs().getLast().arrStop().name());
         // Ajout de DESCRIPTIOn : génération puis ajout de la description
         // TODO : a tester en profondeur
-        StringJoiner j = new StringJoiner("\n");
+        StringJoiner j = new StringJoiner("\\n");
 
         for (Journey.Leg leg : journey.legs()) {
             switch (leg) {
