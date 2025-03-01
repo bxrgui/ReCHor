@@ -1,0 +1,24 @@
+package ch.epfl.rechor.timetable;
+
+public interface Stations extends Indexed {
+    /**
+     * Retourne le nom de la gare d'index donné
+     * @param id l'index de la gare
+     * @return le nom de la gare d'index donné
+     */
+    String name(int id);
+
+    /**
+     * Retourne la longitude, en degrés, de la gare d'index donné
+     * @param id index de la gare
+     * @return Retourne la longitude, en degrés, de la gare d'index donné
+     */
+    double longitude(int id);
+
+    /**
+     * Retourne la latitude, en degrés, de la gare d'index donné
+     * @param id index de la gare
+     * @return Retourne la latitude, en degrés, de la gare d'index donné
+     */
+    double latitude(int id);
+}
