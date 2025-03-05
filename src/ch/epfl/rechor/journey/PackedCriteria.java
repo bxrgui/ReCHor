@@ -14,9 +14,9 @@ public class PackedCriteria {
         arrMins += 240; // on le rend positifs sinon problème avec la manipulation de bits
 
         long contenu = 0L;
-        contenu = (contenu | (long) arrMins << 39);
-        contenu = (contenu | (long) changes << 32);
-        contenu = (contenu | (long) payload);
+        contenu = (contenu | ((long) arrMins & 0xFFF) << 39); // heure d'arrivé
+        contenu = (contenu | ((long) changes & 0x7F) << 32); // changement
+        contenu = (contenu | ((long) payload & 0xFFFFFFFFL)); // charge utile
 
         return contenu;
     }
@@ -107,9 +107,9 @@ public class PackedCriteria {
         return (criteria + bitForChange) & mask;
     }
 
-    public static long withPayload(long criteria, int payload1){
-        long mask = 0b0L;
-        // on suprime le payload de crtieria avec un mask et on rajoute celui de payload1
-        return (criteria & mask) | ((long) payload1);
+    public static long withPayload(long criteria, int payload1) {
+        long mask = ~0xFFFFFFFFL; // correction du mask 
+        return (criteria & mask) | ((long) payload1 & 0xFFFFFFFFL);
     }
+    
 }
