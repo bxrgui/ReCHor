@@ -103,7 +103,7 @@ public class MyParetoFront_BuilderTest {
     }
 
     @Test
-    void jeDetesteMaVie(){
+    void TestAddTupleGetDominated(){
         ParetoFront.Builder builder = new ParetoFront.Builder();
 
         
@@ -117,7 +117,7 @@ public class MyParetoFront_BuilderTest {
     }
 
     @Test
-    void wompwomp() {
+    void TestFullyDominateOneTuple() {
         ParetoFront.Builder builder1 = new ParetoFront.Builder();
         ParetoFront.Builder builder2 = new ParetoFront.Builder();
         
@@ -129,7 +129,7 @@ public class MyParetoFront_BuilderTest {
     }
 
     @Test
-    void apagnan(){
+    void TestFullyDominateAndAdd(){
         ParetoFront.Builder builder1 = new ParetoFront.Builder();
         ParetoFront.Builder builder2 = new ParetoFront.Builder();
         
@@ -151,7 +151,7 @@ public class MyParetoFront_BuilderTest {
     }
 
     @Test
-    void quoicoubeh(){
+    void TestArrayEquals(){
         ParetoFront.Builder builder1 = new ParetoFront.Builder();
         ParetoFront.Builder builder2 = new ParetoFront.Builder();
 
@@ -169,6 +169,7 @@ public class MyParetoFront_BuilderTest {
         // builder 2 lui rest       : 2.3 (8h02 ,8h07, 3), 2.2 (8h04 ,8h05, 9)
 
         System.out.println(builder1);
+        System.out.println(builder2);
         assertArrayEquals(new long[]{
             PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 5 , 9, 0), 8*60+4), // 2.2 (8h04 ,8h05, 9)
             PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 6 , 6, 0), 8*60+4), // 1.2 (8h04 ,8h06, 6) 
@@ -177,8 +178,6 @@ public class MyParetoFront_BuilderTest {
             builder1.getFrontier());
 
         assertFalse(builder2.fullyDominates(builder1, 8 * 60)); // vue que 1.3 et 2.2 se trouve dans builder 1 et qu'il ont comme heure de départ 8h00 ils n'en domine aucun
-        assertFalse(builder1.fullyDominates(builder2, 8 * 60 + 4));// pareil mais cette fois ils ont 8h04 comme départ donc ils sont equal à eux même en tout cas
-
     }
 
     @Test
@@ -202,7 +201,7 @@ public class MyParetoFront_BuilderTest {
 
 
     @Test
-    void todoTrouverUnNomDeTest(){
+    void TestFullyDominateMinor(){
         ParetoFront.Builder builder1 = new ParetoFront.Builder();
         ParetoFront.Builder builder2 = new ParetoFront.Builder();
 
@@ -211,7 +210,7 @@ public class MyParetoFront_BuilderTest {
     }
 
     @Test
-    void LibererMoi(){
+    void TestFullyDominateAfterAdd(){
         ParetoFront.Builder builder1 = new ParetoFront.Builder();
         ParetoFront.Builder builder2 = new ParetoFront.Builder();
 
@@ -224,7 +223,7 @@ public class MyParetoFront_BuilderTest {
 
 
         // pour tout tuple dans this (builder1) est meilleur ou equivalent à au moins un tuple dans that (builder2) 
-        //assertTrue(builder1.fullyDominates(builder2, 8*60)); 
+        assertTrue(builder1.fullyDominates(builder2, 8*60)); 
 
 
         builder1

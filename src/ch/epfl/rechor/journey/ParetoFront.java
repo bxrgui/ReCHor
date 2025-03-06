@@ -48,6 +48,14 @@ public class ParetoFront {
         Arrays.stream(tuples).forEach(action);
     }
 
+
+
+
+
+    /*
+     * Class imbriqué
+     * 
+     */
     public static class Builder {
         private long[] frontiere;
 
@@ -183,31 +191,35 @@ public class ParetoFront {
         public String toString() { 
             StringBuilder sg = new StringBuilder();
             sg.append("[ ");
+            
             for (int i = 0; i < frontiere.length; i++) {
                 sg.append(PakctoString(frontiere[i]));
             }
 
             sg.append("]");
 
-            //System.out.println("Builder " + Arrays.toString(frontiere) );
             return sg.toString();
         }
 
 
+        /*
+         * méthode rajouter pour débbugage
+         */
         public String PakctoString(long pack) { 
             StringBuilder sg = new StringBuilder();
             sg.append("(");
-                if(PackedCriteria.hasDepMins((pack))){
-                    sg.append(String.format("%02dh%02d", (int) PackedCriteria.depMins(pack) / 60, (int) PackedCriteria.depMins(pack) % 60));
-                }
-                else{
-                    sg.append("na");
-                }
-                sg.append(", ");
-                sg.append(String.format("%02dh%02d", (int) PackedCriteria.arrMins(pack) / 60, (int) PackedCriteria.arrMins(pack) % 60));
-                sg.append(", ");
-                sg.append(PackedCriteria.changes(pack));
-                sg.append("), ");
+            if(PackedCriteria.hasDepMins((pack))){
+                sg.append(String.format("%02dh%02d", (int) PackedCriteria.depMins(pack) / 60, (int) PackedCriteria.depMins(pack) % 60));
+            }
+            else{
+                sg.append("na");
+            }
+            sg
+            .append(", ")
+            .append(String.format("%02dh%02d", (int) PackedCriteria.arrMins(pack) / 60, (int) PackedCriteria.arrMins(pack) % 60))
+            .append(", ")
+            .append(PackedCriteria.changes(pack))
+            .append("), ");
 
 
             
