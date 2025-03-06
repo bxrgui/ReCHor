@@ -40,7 +40,6 @@ public class JourneyIcalConverter {
         builder.add(Name.SUMMARY, journey.legs().getFirst().depStop().name() + " → " +
                 journey.legs().getLast().arrStop().name());
         // Ajout de DESCRIPTIOn : génération puis ajout de la description
-        // TODO : a tester en profondeur
         StringJoiner j = new StringJoiner("\\n");
 
         for (Journey.Leg leg : journey.legs()) {

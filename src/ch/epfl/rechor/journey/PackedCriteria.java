@@ -62,7 +62,7 @@ public class PackedCriteria {
         boolean hasDep2 = hasDepMins(criteria2);
 
         //"lève une IllegalArgumentException l'un des ensembles de critères possède une heure de départ mais l'autre pas,"
-        Preconditions.checkArgument(!(hasDep1 ^ hasDep2));
+        Preconditions.checkArgument(hasDep1 == hasDep2);
 
         // triplet 1
         int d1 = 0;

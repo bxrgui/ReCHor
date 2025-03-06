@@ -1,20 +1,54 @@
 package ch.epfl.rechor.journey;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.NoSuchElementException;
 import java.util.function.LongConsumer;
 
 // doit étre immuable
 //TODO: bien verifier l'immuabilité
 public class ParetoFront {
 
-    
-    /*
-     * espace pour code 3.10
+    private final long[] tuples;
+    public static final ParetoFront EMPTY = new ParetoFront(new long[0]);
+
+    private ParetoFront(long[] tuples){
+        this.tuples = tuples;
+    };
+
+    /**
+     * Retourne la taille de la frontière de Pareto
+     * @return la taille de la frontière de Pareto
      */
+    public int size(){
+        return tuples.length;
+    }
 
+    /**
+     * Retourne les critères d'optimisation empaquetés dont l'heure d'arrivée et le nombre de changements sont ceux
+     * donnés, ou lève une NoSuchElementException si ces critères ne font pas partie de la frontière
+     * @param arrMins minutes d'arrivée
+     * @param changes nombre de changements
+     * @return les critères d'optimisation empaquetés correspondants aux arguments
+     */
+    public long get(int arrMins, int changes){
+        for (long tuple: tuples) { // TODO : Pas sur pour le + 240
+            if (PackedCriteria.changes(tuple) == changes && PackedCriteria.arrMins(tuple) == (arrMins + 240)) {
+                return tuple;
+            }
+        }
+        throw new NoSuchElementException();
+    }
 
+    /**
+     * Appelle la méthode accept de l'action de type LongConsumer donnée avec chacun des critères de la frontière
+     * @param action l'action a effectuer sur chaqu'un des critères
+     */
+    public void forEach(LongConsumer action) {
+        Arrays.stream(tuples).forEach(action);
+    }
 
-    public static  class Builder {
+    public static class Builder {
         private long[] frontiere;
 
         ArrayList<Long> maList = new ArrayList<>();
@@ -89,7 +123,7 @@ public class ParetoFront {
         }
 
         public Builder addAll(Builder that){
-            for (long l : that.getFrontier()) {
+            for (long l : that.frontiere) {
                 this.add(l);
             }
             return this;
@@ -103,18 +137,18 @@ public class ParetoFront {
             Builder builder = new Builder(that);
 
             // conversion 
-            for (int i = 0; i < builder.getFrontier().length; i++) {
-                builder.getFrontier()[i] = PackedCriteria.withDepMins(that.getFrontier()[i], depMins);
+            for (int i = 0; i < builder.frontiere.length; i++) {
+                builder.frontiere[i] = PackedCriteria.withDepMins(that.frontiere[i], depMins);
             }
 
             // on prend tout les tuple de that
-            for (long l : this.getFrontier()) {
+            for (long l : this.frontiere) {
                 boolean dominated = false;
 
                 // on prend tout les tuples de this
-                for (long m : builder.getFrontier()) {
+                for (long m : builder.frontiere) {
                     System.out.println(PakctoString(l)+ " est compare avec " + PakctoString(m));
-                    // si au moins un tuple de this domine un tuple de that alors on arret l'iteration et on prend le suivant
+                    // si au moins un tuple de this domine un tuple de that alors on arrete l'iteration et on prend le suivant
                     if (PackedCriteria.dominatesOrIsEqual(l, m)){
                         System.out.println(PakctoString(l) + " domine " + PakctoString(m) );
                         dominated = true;
@@ -142,8 +176,7 @@ public class ParetoFront {
         }
 
         public ParetoFront build(){
-            //TODO: faire cette méthode quand 3.10 sera fait
-            throw new UnsupportedOperationException("a faire après que 3.10 soit fait");
+            return new ParetoFront(frontiere.clone());
         }
 
         @Override
@@ -158,21 +191,6 @@ public class ParetoFront {
 
             //System.out.println("Builder " + Arrays.toString(frontiere) );
             return sg.toString();
-        }
-
-
-
-        /*
-         * fonction rajouter en plus
-         */
-        //TODO: a enlver par la suite
-        public long[] getFrontier(){
-            return frontiere;
-        }
-
-        //TODO: a enlver par la suite
-        public int size(){
-            return frontiere.length;
         }
 
 
@@ -194,6 +212,11 @@ public class ParetoFront {
 
             
             return sg.toString();
+        }
+
+        // TODO : Débuggage uniquement ( à enlever )
+        public long[] getFrontier() {
+            return frontiere;
         }
     } 
 }

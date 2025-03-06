@@ -1,58 +1,133 @@
 package ch.epfl.rechor.journey;
+
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Month;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class JourneyIcalConverterTest {
+class JourneyIcalConverterTest {
+    private static Journey exampleJourney() {
+        var s1 = new Stop("Ecublens VD, EPFL", null, 6.566141, 46.522196);
+        var s2 = new Stop("Renens VD, gare", null, 6.578519, 46.537619);
+        var s3 = new Stop("Renens VD", "4", 6.578935, 46.537042);
+        var s4 = new Stop("Lausanne", "5", 6.629092, 46.516792);
+        var s5 = new Stop("Lausanne", "1", 6.629092, 46.516792);
+        var s6 = new Stop("Romont FR", "2", 6.911811, 46.693508);
 
-    @Test
-    void exempleTest(){
-        // création des stops
-        Stop epfl = new Stop("Ecublens VD, EPFL", "",0,0);
-        Stop renensGare = new Stop("Renens VD, gare","",0,0);
-        Journey voyage = getJourney(epfl, renensGare);
-        String voyageString = JourneyIcalConverter.toIcalendar(voyage);
-        String[] lignes = voyageString.split("\\r?\\n");
-        assertEquals("BEGIN:VCALENDAR",lignes[0]);
-        assertEquals("VERSION:2.0",lignes[1]);
-        assertEquals("PRODID:ReCHor",lignes[2]);
-        assertEquals("BEGIN:VEVENT",lignes[3]);
-        assertEquals("DTSTART:20250218T161300",lignes[6]);
-        assertEquals("DTEND:20250218T175700",lignes[7]);
-        assertEquals("SUMMARY:Ecublens VD, EPFL → Gruyères",lignes[8]);
-        assertEquals("DESCRIPTION:16h13 Ecublens VD, EPFL → Renens VD, gare (arr. 16h19)\\ntrajet ",lignes[9]);
-        assertEquals(" à pied (3 min)\\n16h26 Renens VD (voie 4) → Lausanne (arr. 16h33 voie 5)\\nc",lignes[10]);
-        assertEquals(" hangement (5 min)\\n16h40 Lausanne (voie 1) → Romont FR (arr. 17h13 voie 2)",lignes[11]);
-        assertEquals(" \\nchangement (3 min)\\n17h22 Romont FR (voie 1) → Bulle (arr. 17h41 voie 2)",lignes[12]);
-        assertEquals(" \\nchangement (3 min)\\n17h50 Bulle (voie 4) → Gruyères (arr. 17h57 voie 2)",lignes[13]);
-        assertEquals("END:VEVENT",lignes[14]);
-        assertEquals("END:VCALENDAR",lignes[15]);
+        var d = LocalDate.of(2025, Month.FEBRUARY, 18);
+        var l1 = new Journey.Leg.Transport(
+                s1,
+                d.atTime(16, 13),
+                s2,
+                d.atTime(16, 19),
+                List.of(),
+                Vehicle.METRO,
+                "m1",
+                "Renens VD, gare");
+
+        var l2 = new Journey.Leg.Foot(s2, d.atTime(16, 19), s3, d.atTime(16, 22));
+
+        var l3 = new Journey.Leg.Transport(
+                s3,
+                d.atTime(16, 26),
+                s4,
+                d.atTime(16, 33),
+                List.of(),
+                Vehicle.TRAIN,
+                "R4",
+                "Bex");
+
+        var l4 = new Journey.Leg.Foot(s4, d.atTime(16, 33), s5, d.atTime(16, 38));
+
+        var l5 = new Journey.Leg.Transport(
+                s5,
+                d.atTime(16, 40),
+                s6,
+                d.atTime(17, 13),
+                List.of(),
+                Vehicle.TRAIN,
+                "IR15",
+                "Luzern");
+
+        return new Journey(List.of(l1, l2, l3, l4, l5));
     }
 
-    private static Journey getJourney(Stop epfl, Stop renensGare) {
-        Stop renensVD4 = new Stop("Renens VD","4",0,0);
-        Stop lausanne1 = new Stop("Lausanne","5",0,0);
-        Stop lausanne2 = new Stop("Lausanne","1",0,0);
-        Stop romont2 = new Stop("Romont FR","2",0,0);
-        Stop romont1 = new Stop("Romont FR","1",0,0);
-        Stop bulle2 = new Stop("Bulle","2",0,0);
-        Stop bulle4 = new Stop("Bulle","4",0,0);
-        Stop gruyeres = new Stop("Gruyères","2",0,0);
-        // étapes du voyage
-        Journey.Leg leg1 = new Journey.Leg.Transport(epfl, LocalDateTime.of(2025,2,18,16,13), renensGare,LocalDateTime.of(2025,2,18,16,19), List.of(), Vehicle.METRO,"","Renens VD, gare");
-        Journey.Leg leg2 = new Journey.Leg.Foot(renensGare,LocalDateTime.of(2025,2,18,16,19),renensVD4,LocalDateTime.of(2025,2,18,16,22));
-        Journey.Leg leg3 = new Journey.Leg.Transport(renensVD4,LocalDateTime.of(2025,2,18,16,26),lausanne1,LocalDateTime.of(2025,2,18,16,33),List.of(),Vehicle.TRAIN,"R4","Bex");
-        Journey.Leg leg4 = new Journey.Leg.Foot(lausanne1,LocalDateTime.of(2025,2,18,16,33),lausanne2,LocalDateTime.of(2025,2,18,16,38));
-        Journey.Leg leg5 = new Journey.Leg.Transport(lausanne2,LocalDateTime.of(2025,2,18,16,40),romont2,LocalDateTime.of(2025,2,18,17,13),List.of(),Vehicle.TRAIN,"IR 15","Luzern");
-        Journey.Leg leg6 = new Journey.Leg.Foot(romont2,LocalDateTime.of(2025,2,18,17,13), romont1,LocalDateTime.of(2025,2,18,17,16));
-        Journey.Leg leg7 = new Journey.Leg.Transport(romont1,LocalDateTime.of(2025,2,18,17,22),bulle2,LocalDateTime.of(2025,2,18,17,41),List.of(),Vehicle.TRAIN,"IR 15","Luzern");
-        Journey.Leg leg8 = new Journey.Leg.Foot(bulle2,LocalDateTime.of(2025,2,18,17,41),bulle4,LocalDateTime.of(2025,2,18,17,44));
-        Journey.Leg leg9 = new Journey.Leg.Transport(bulle4,LocalDateTime.of(2025,2,18,17,50),gruyeres,LocalDateTime.of(2025,2,18,17,57),List.of(),Vehicle.TRAIN,"IR 15","Luzern");
+    @Test
+    void journeyIcalConverterToIcalendarWorks() {
+        var dateFmt = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss");
+        var vcalendarContext = List.of("VCALENDAR");
+        var veventContext = List.of("VCALENDAR", "VEVENT");
 
-        return new Journey(List.of(leg1,leg2,leg3,leg4,leg5,leg6,leg7,leg8,leg9));
+        var actual = JourneyIcalConverter.toIcalendar(exampleJourney());
+        var unfoldedActual = actual.replaceAll("\r\n ", "");
+        var context = new ArrayList<String>();
+        var requiredNames = new HashSet<>(
+                Set.of("VERSION", "PRODID", "UID", "DTSTAMP", "DTSTART", "SUMMARY", "DESCRIPTION"));
 
+        for (var line : unfoldedActual.split("\r\n")) {
+            var colonLoc = line.indexOf(':');
+            var name = line.substring(0, colonLoc);
+            var value = line.substring(colonLoc + 1);
+            requiredNames.remove(name);
+            switch (name) {
+                case "BEGIN" ->
+                        context.addLast(value);
+                case "END" -> {
+                    assertFalse(context.isEmpty());
+                    context.removeLast();
+                }
+                case "VERSION" -> {
+                    assertEquals("2.0", value);
+                    assertEquals(vcalendarContext, context);
+                }
+                case "PRODID" -> {
+                    assertEquals("ReCHor", value);
+                    assertEquals(vcalendarContext, context);
+                }
+                case "UID" -> {
+                    assertFalse(value.isBlank());
+                    assertEquals(veventContext, context);
+                }
+                case "DTSTAMP" -> {
+                    var timeStamp = LocalDateTime.parse(value, dateFmt);
+                    var elapsed = Duration.between(timeStamp, LocalDateTime.now()).abs();
+                    assertTrue(elapsed.compareTo(Duration.ofSeconds(10)) < 0);
+                    assertEquals(veventContext, context);
+                }
+                case "DTSTART" -> {
+                    var timeStart = LocalDateTime.parse(value, dateFmt);
+                    assertEquals(exampleJourney().depTime(), timeStart);
+                    assertEquals(veventContext, context);
+                }
+                case "DTEND" -> {
+                    var timeEnd = LocalDateTime.parse(value, dateFmt);
+                    assertEquals(exampleJourney().arrTime(), timeEnd);
+                    assertEquals(veventContext, context);
+                }
+                case "SUMMARY" -> {
+                    assertEquals("Ecublens VD, EPFL → Romont FR", value);
+                    assertEquals(veventContext, context);
+                }
+                case "DESCRIPTION" -> {
+                    assertEquals(
+                            "16h13 Ecublens VD, EPFL → Renens VD, gare (arr. 16h19)\\n" +
+                            "trajet à pied (3 min)\\n" +
+                            "16h26 Renens VD (voie 4) → Lausanne (arr. 16h33 voie 5)\\n" +
+                            "changement (5 min)\\n" +
+                            "16h40 Lausanne (voie 1) → Romont FR (arr. 17h13 voie 2)", value);
+                    assertEquals(veventContext, context);
+                }
+            }
+        }
+        assertEquals(Set.of(), requiredNames);
     }
 }

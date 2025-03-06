@@ -16,32 +16,32 @@ public class MyParetoFront_BuilderTest {
 
         // tuple 1: (8h00, 3)
         builder.add(PackedCriteria.pack(8 * 60, 3, 0));
-        assertEquals(1, builder.size());
+        assertEquals(1, builder.build().size());
         assertArrayEquals(new long[]{PackedCriteria.pack(8 * 60, 3, 0)}, builder.getFrontier());
 
         //  tuple 2: (8h00, 4) - doit étre dominer par le tuple 1
         builder.add(PackedCriteria.pack(8 * 60, 4, 0));
-        assertEquals(1, builder.size());
+        assertEquals(1, builder.build().size());
         assertArrayEquals(new long[]{PackedCriteria.pack(8 * 60, 3, 0)}, builder.getFrontier());
 
         //  tuple 6: (8h04, 1)
         builder.add(PackedCriteria.pack(8 * 60 + 4, 1, 0));
-        assertEquals(2, builder.size());
+        assertEquals(2, builder.build().size());
         assertArrayEquals(new long[]{PackedCriteria.pack(8 * 60, 3, 0), PackedCriteria.pack(8 * 60 + 4, 1, 0)}, builder.getFrontier());
 
         //  tuple 3: (8h01, 2)
         builder.add(PackedCriteria.pack(8 * 60 + 1, 2, 0));
-        assertEquals(3, builder.size());
+        assertEquals(3, builder.build().size());
         assertArrayEquals(new long[]{PackedCriteria.pack(8 * 60, 3, 0), PackedCriteria.pack(8 * 60 + 1, 2, 0), PackedCriteria.pack(8 * 60 + 4, 1, 0)}, builder.getFrontier());
 
         //  tuple 4: (8h02, 1) - doit dominer le tuple 6
         builder.add(PackedCriteria.pack(8 * 60 + 2, 1, 0));
-        assertEquals(3, builder.size());
+        assertEquals(3, builder.build().size());
         assertArrayEquals(new long[]{PackedCriteria.pack(8 * 60, 3, 0), PackedCriteria.pack(8 * 60 + 1, 2, 0), PackedCriteria.pack(8 * 60 + 2, 1, 0)}, builder.getFrontier());
 
         //  tuple 5: (8h03, 0)
         builder.add(PackedCriteria.pack(8 * 60 + 3, 0, 0));
-        assertEquals(4, builder.size());
+        assertEquals(4, builder.build().size());
         assertArrayEquals(new long[]{PackedCriteria.pack(8 * 60, 3, 0), PackedCriteria.pack(8 * 60 + 1, 2, 0), PackedCriteria.pack(8 * 60 + 2, 1, 0), PackedCriteria.pack(8 * 60 + 3, 0, 0)}, builder.getFrontier());
     }
 
