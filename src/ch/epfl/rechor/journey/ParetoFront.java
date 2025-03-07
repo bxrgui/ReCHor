@@ -150,15 +150,15 @@ public class ParetoFront {
             }
 
             // on prend tout les tuple de that
-            for (long l : this.frontiere) {
+            for (long l : builder.frontiere) {
                 boolean dominated = false;
 
                 // on prend tout les tuples de this
-                for (long m : builder.frontiere) {
-                    System.out.println(PakctoString(l)+ " est compare avec " + PakctoString(m));
+                for (long m : this.frontiere) {
+                    System.out.println("that " + PakctoString(l)+ " est comparer avec " + "this " + PakctoString(m));
                     // si au moins un tuple de this domine un tuple de that alors on arrete l'iteration et on prend le suivant
-                    if (PackedCriteria.dominatesOrIsEqual(l, m)){
-                        System.out.println(PakctoString(l) + " domine " + PakctoString(m) );
+                    if (PackedCriteria.dominatesOrIsEqual(m, l)){
+                        System.out.println("this " + PakctoString(m) + " domine " + "that " + PakctoString(l) );
                         dominated = true;
                         break;
                     }
@@ -166,7 +166,7 @@ public class ParetoFront {
 
                 // si on a trouvé aucun tuple qui se fait dominer alors on retourne directement false
                 if(!dominated){
-                    System.out.println(PakctoString(l) + " ne domine aucun tuple");
+                    System.out.println(PakctoString(l) + " ne se fait dominer par aucun tuple");
                     return false;
                 }
             }

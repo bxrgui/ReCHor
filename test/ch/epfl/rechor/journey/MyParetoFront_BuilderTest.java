@@ -134,24 +134,25 @@ public class MyParetoFront_BuilderTest {
         ParetoFront.Builder builder2 = new ParetoFront.Builder();
         
         builder1
-        .add(PackedCriteria.pack(8 * 60 + 5, 7, 0)) // 1.1 (na, 8h05, 7)
-        .add(PackedCriteria.pack(8 * 60 + 6, 6, 0)) // 1.2 (na, 8h06, 6)
-        .add(PackedCriteria.pack(8 * 60 + 7, 5, 0)) // 1.3 (na, 8h07, 5) 
+        .add(PackedCriteria.pack(8 * 60 + 5, 7, 0)) // 1.1 (na, 8h05, 7) se fait dominer par 2.1
+        .add(PackedCriteria.pack(8 * 60 + 6, 6, 0)) // 1.2 (na, 8h06, 6) se fait dominer par 2.1
+        .add(PackedCriteria.pack(8 * 60 + 7, 5, 0)) // 1.3 (na, 8h07, 5) se fait dominer par 2.2
         ; 
         
         builder2
-        .add(PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 5 , 6, 0), 8*60)) // 2.1 (8h00 ,8h05, 6) domine 1.1 et 1.2
-        .add(PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 6 , 5, 0), 8*60));  // 2.2 (8h00 ,8h06, 5) domine 1.2
+        .add(PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 5 , 6, 0), 8*60)) // 2.1 (8h00 ,8h05, 6) 
+        .add(PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 6 , 5, 0), 8*60));  // 2.2 (8h00 ,8h06, 5) 
         
-        assertTrue(builder2.fullyDominates(builder1, 8 * 60));  // this builder2 doit dominer au moins that builder1
+        assertTrue(builder2.fullyDominates(builder1, 8 * 60));  
 
-        builder1.add(PackedCriteria.pack(8 * 60, 0, 0)); // 1.4 (na, 8h00, 0) domine 2.1 et 2.2 ainsi que 1.1 et 1.2 et 1.3
+        builder1.add(PackedCriteria.pack(8 * 60, 10, 0)); // 1.4 (na, 8h00, 10)  
 
-        assertFalse(builder2.fullyDominates(builder1, 8 * 60)); // this builder2 ne domine aucun that builder1
+        // 1.4 ne peut pas se faire dominer par un tuple dans this builder2 car il est meilleur en heure d'arriver mais pire en changement
+        assertFalse(builder2.fullyDominates(builder1, 8 * 60)); 
     }
 
     @Test
-    void TestArrayEquals(){
+    void TestArrayEqualsAndDominate(){
         ParetoFront.Builder builder1 = new ParetoFront.Builder();
         ParetoFront.Builder builder2 = new ParetoFront.Builder();
 
@@ -165,8 +166,8 @@ public class MyParetoFront_BuilderTest {
         .add(PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 7 , 3, 0), 8*60+2)); // 2.3 (8h02 ,8h07, 3)
 
         builder1.addAll(builder2); 
-        // on obtient pour builder1 :  2.3 (8h02 ,8h07, 3), 2.2 (8h04 ,8h05, 9),  1.2 (8h04 ,8h06, 6) 
-        // builder 2 lui rest       : 2.3 (8h02 ,8h07, 3), 2.2 (8h04 ,8h05, 9)
+        // on obtient pour builder1 :  2.2 (8h04 ,8h05, 9),  1.2 (8h04 ,8h06, 6), 1.3 (8h02 ,8h07, 2)
+        // builder 2 lui rest       : 2.2 (8h04 ,8h05, 9), 2.3 (8h02 ,8h07, 3)
 
         System.out.println(builder1);
         System.out.println(builder2);
@@ -177,7 +178,9 @@ public class MyParetoFront_BuilderTest {
         }, 
             builder1.getFrontier());
 
-        assertFalse(builder2.fullyDominates(builder1, 8 * 60)); // vue que 1.3 et 2.2 se trouve dans builder 1 et qu'il ont comme heure de départ 8h00 ils n'en domine aucun
+        // pour chaque tuple dans that builder 1 ne se font pas tous dominer par au moins un tuple dans this builder 2 
+        // car le tuple 1.2 même reduit à (8h00, 8h06, 6) il ne se fait pas dominer par le changement de 2.2 et pas par l'heure d'arrive de 2.3
+        assertFalse(builder2.fullyDominates(builder1, 8 * 60)); 
     }
 
     @Test
@@ -201,7 +204,7 @@ public class MyParetoFront_BuilderTest {
 
 
     @Test
-    void TestFullyDominateMinor(){
+    void TestFullyDominateEmpty(){
         ParetoFront.Builder builder1 = new ParetoFront.Builder();
         ParetoFront.Builder builder2 = new ParetoFront.Builder();
 
@@ -215,26 +218,27 @@ public class MyParetoFront_BuilderTest {
         ParetoFront.Builder builder2 = new ParetoFront.Builder();
 
 
+        // this
         builder1
-        .add(PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 4 , 4, 0), 8*60)); // (8h00 ,8h04, 4)
-
-        builder2
-        .add(PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 6 , 4, 0), 8*60)); // (8h00 ,8h06, 4)
-
-
-        // pour tout tuple dans this (builder1) est meilleur ou equivalent à au moins un tuple dans that (builder2) 
-        assertTrue(builder1.fullyDominates(builder2, 8*60)); 
-
-
-        builder1
+        .add(PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 4 , 4, 0), 8*60 + 1)) // (8h01 ,8h04, 4)
         .add(PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 7 , 8, 0), 8*60 + 1)); // (8h01 ,8h07, 7)
 
+        // that
         builder2
-        .add(PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 8 , 7, 0), 8*60 + 1)); // (8h01 ,8h07, 7)
+        .add(PackedCriteria.pack(8 * 60 + 3 , 2, 0)) // (na ,8h03, 2)
+        .add(PackedCriteria.pack(8 * 60 + 2 , 3, 0)); // (na ,8h02, 3)
+
+        
 
         System.out.println(builder1);
         System.out.println(builder2);
 
+        // aucun tuple dans that ne se fait dominer par au moins un tuple dans this
         assertFalse(builder1.fullyDominates(builder2, 8*60)); 
+
+        System.out.println(builder1);
+        System.out.println(builder2);
+
+        
     }
 }
