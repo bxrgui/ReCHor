@@ -9,6 +9,7 @@ public class StructuredBuffer {
 
     // structure contient l'arrengement de donné
     // buffer contient les donné
+    // TODO voir si on doit faire une copy pour imutable ou si c'est ok d'entrée les objet comme cela
     public StructuredBuffer(Structure structure, ByteBuffer buffer){
         // on s'assure que le nombre d'octets du tableau buffer est un multiple de la taille totale de la structure
         // buffer doit étre un multiple car (je crois) va servir à stocker les donné présente dans structure
