@@ -55,7 +55,7 @@ public class StructuredBuffer {
      */
     private void CheckIndex(int fieldIndex, int elementIndex){
         // TODO: à voir se qu'ils veulent dire par cas invalide si c'est simplement ca ou si il faut aussi prendre le cas qu'un autre type Field ne puisse étre sélectionner
-        if (fieldIndex > structure.totalSize() || fieldIndex < 0 || elementIndex < size() || elementIndex > 0){
+        if (fieldIndex > structure.totalSize() || fieldIndex < 0 || elementIndex > size() || elementIndex < 0){
             throw new IndexOutOfBoundsException();
         }
     }

@@ -1,9 +1,8 @@
 package ch.epfl.rechor.timetable.mapped;
 
+import ch.epfl.rechor.timetable.Platforms;
 import java.nio.ByteBuffer;
 import java.util.List;
-
-import ch.epfl.rechor.timetable.Platforms;
 
 public final class BufferedPlatforms implements Platforms {
     private List<String> stringTable;
