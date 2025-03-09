@@ -23,6 +23,13 @@ public class StructuredBuffer {
         return  buffer.capacity() / structure.totalSize();
     }
 
+
+    /*
+     * en utilisant offset on trouve ou commence l'octet recherché par exemple (fieldINdex = 0, elementIndex = 2) va permettre de trouver 
+     * le type de donné dans le premier champ de l'élement indexé à 2 donc le troisième élement de la list
+     * Ensuite on utilisant un type d'extraction d'octet voulue selon U8 U16 et S32 pour le type de champ qu'on cherche dans la liste
+     * 
+     */
     // elementIndex est un tableau 
     // fieldIndex est la partie de caractère d'un élement du tableau elementIndex
     public int getU8(int fieldIndex, int elementIndex){
@@ -54,9 +61,11 @@ public class StructuredBuffer {
      * TODO peut étre à enlever/modifier si il faut prendre en compte le type de field
      */
     private void CheckIndex(int fieldIndex, int elementIndex){
-        // TODO: à voir se qu'ils veulent dire par cas invalide si c'est simplement ca ou si il faut aussi prendre le cas qu'un autre type Field ne puisse étre sélectionner
-        if (fieldIndex > structure.totalSize() || fieldIndex < 0 || elementIndex > size() || elementIndex < 0){
-            throw new IndexOutOfBoundsException();
-        }
+        if (fieldIndex < 0 || fieldIndex >= structure.totalSize()) {
+        throw new IndexOutOfBoundsException("Invalid field index: " + fieldIndex);
+    }
+    if (elementIndex < 0 || elementIndex >= size()) {
+        throw new IndexOutOfBoundsException("Invalid element index: " + elementIndex);
+    }
     }
 }

@@ -18,7 +18,7 @@ public class MyBufferedPlatformsTest {
     
     @BeforeEach
     void setUp() {
-        // Création de la table de chaînes avec des noms de quais
+        // Création de la table de chaînes avec des référence aux noms de stations
         List<String> stringTable = List.of("A", "B", "1AB", "70");
         
         
@@ -31,7 +31,7 @@ public class MyBufferedPlatformsTest {
          *   -> STATION_ID = 00 04  l'id de station qui est 4
          * 
          * element 2 :  00 02 00 03  
-         *   -> NAMEID = 00 02  id du tableau qui est "B"
+         *   -> NAMEID = 00 02  id du tableau qui est "1AB"
          *   -> STATION_ID = 00 03 id de la station qui 3
          * 
          */
@@ -43,29 +43,49 @@ public class MyBufferedPlatformsTest {
         platforms = new BufferedPlatforms(stringTable, buffer);
     }
     
+    /*
+     * on a deux élement donc on doit obtenir 2
+     */
     @Test
     void size_returnsCorrectSize() {
         assertEquals(2, platforms.size());
     }
     
+    /*
+     * selon la coresspondance des id de NAMEID on doit obtenir :
+     *               A qui est le premier élement du tableau donc NAMEID = 0 pour la première station
+     *               1AB qui est le troisieme élement du tableau donc NAMEID = 2 pour la deuxième station
+     */              
     @Test
     void name_returnsCorrectPlatformName() {
         assertEquals("A", platforms.name(0)); // NAME_ID = 0 dans stringTable
         assertEquals("1AB", platforms.name(1)); // NAME_ID = 2 dans stringTable
     }
     
+    /*
+     * Pareil on doit obtenir pour STATION_ID:
+     *               1 qui est la valeurs pour la première station
+     *               3 qui est aussi la valeurs pour la deuxième station
+     * 
+     */
     @Test
     void stationId_returnsCorrectStationIndex() {
         assertEquals(4, platforms.stationId(0)); // STATION_ID = 1
         assertEquals(3, platforms.stationId(1)); // STATION_ID = 3
     }
     
+    /*
+     * lance une erreur vue qu'on rentre un id négatif ou qu'on rentre un id supérieur au nombre de stations dans la list pour son NAMEID
+     */
     @Test
     void name_throwsExceptionForInvalidIndex() {
         assertThrows(IndexOutOfBoundsException.class, () -> platforms.name(-1));
         assertThrows(IndexOutOfBoundsException.class, () -> platforms.name(2));
     }
     
+    /*
+     * lance une erreur vue qu'on rentre un id négatif ou qu'on rentre un id supérieur au nombre de stations dans la list pour son STATION_ID
+     */
     @Test
     void stationId_throwsExceptionForInvalidIndex() {
         assertThrows(IndexOutOfBoundsException.class, () -> platforms.stationId(-1));
