@@ -32,8 +32,8 @@ public class ParetoFront {
      * @return les critères d'optimisation empaquetés correspondants aux arguments
      */
     public long get(int arrMins, int changes){
-        for (long tuple: tuples) { // TODO : Pas sur pour le + 240
-            if (PackedCriteria.changes(tuple) == changes && PackedCriteria.arrMins(tuple) == (arrMins + 240)) {
+        for (long tuple: tuples) { 
+            if (PackedCriteria.changes(tuple) == changes && PackedCriteria.arrMins(tuple) == (arrMins)) {
                 return tuple;
             }
         }
@@ -58,6 +58,7 @@ public class ParetoFront {
      */
     public static class Builder {
         private long[] frontiere;
+        
 
         ArrayList<Long> maList = new ArrayList<>();
 
@@ -67,9 +68,8 @@ public class ParetoFront {
 
         // copy
         public Builder(Builder that){
-
             this.frontiere = new long[that.frontiere.length];
-            System.arraycopy(that.frontiere, 0, this.frontiere, 0, that.frontiere.length);
+            System.arraycopy(that.frontiere, 0, frontiere, 0, frontiere.length);
         }
 
         public boolean isEmpty(){
@@ -84,6 +84,11 @@ public class ParetoFront {
 
 
         public Builder add(long packedTuple){
+            //prendre on compte le fait que si on copie le tableau il faut garder une trace de la liste
+            maList.clear();
+            for (long l : frontiere) {
+                maList.add(l);
+            }
             int insertionPoint = maList.size();
 
             for (int i = 0; i < maList.size(); i++) {
