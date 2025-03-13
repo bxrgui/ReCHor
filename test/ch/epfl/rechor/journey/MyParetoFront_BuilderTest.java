@@ -48,25 +48,40 @@ public class MyParetoFront_BuilderTest {
     @Test
     void debugTest() {
         ParetoFront.Builder builder = new ParetoFront.Builder();
+        System.out.println(builder);
 
 
         builder.add(PackedCriteria.pack(8 * 60, 3, 0)); // 1
-        System.out.println(builder.toString());
+        System.out.println(builder);
 
         builder.add(PackedCriteria.pack(8 * 60, 4, 0)); // 2
-        System.out.println(builder.toString());
+        System.out.println(builder);
 
         builder.add(PackedCriteria.pack(8 * 60 + 4, 1, 0));// 6
-        System.out.println(builder.toString());
+        System.out.println(builder);
 
         builder.add(PackedCriteria.pack(8 * 60 + 1, 2, 0)); // 3
-        System.out.println(builder.toString());
+        System.out.println(builder);
 
         builder.add(PackedCriteria.pack(8 * 60 + 2, 1, 0));// 4
-        System.out.println(builder.toString());
+        System.out.println(builder);
 
         builder.add(PackedCriteria.pack(8 * 60 + 3, 0, 0)); // 5
-        System.out.println(builder.toString());
+        System.out.println(builder);
+
+    }
+
+    @Test
+    void debugTest2(){
+        ParetoFront.Builder builder = new ParetoFront.Builder();
+        builder.add(7044810873084313600L).add(7057828420742283264L); // (12h07, 31h48, 42), (12h01, 16h51, 14)
+
+        System.out.println(builder);
+
+        builder.add(5954603840983531520L); // (20h11, 21h37, 37) qui va dominer (12h07, 31h48, 42)
+        
+        System.out.println(builder); // on devrait obtenir (12h01, 16h51, 14) (20h11, 21h37, 37)
+
     }
 
     @Test
@@ -124,7 +139,8 @@ public class MyParetoFront_BuilderTest {
         builder1.add(PackedCriteria.pack(8 * 60 + 2, 1, 0)); // (na, 8h02, 1)
         
         builder2.add(PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 1 , 0, 0), 8*60)); // (8h00 ,8h01, 0)
-        
+        System.out.println(builder1);
+        System.out.println(builder2);
         assertTrue(builder2.fullyDominates(builder1, 8 * 60)); // this (8h00 ,8h01, 0) domine that (8h00, 8h02, 1)
     }
 

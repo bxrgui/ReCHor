@@ -9,7 +9,6 @@ public class StructuredBuffer {
 
     // structure contient l'arrengement de donné
     // buffer contient les donné
-    // TODO voir si on doit faire une copy pour imutable ou si c'est ok d'entrée les objet comme cela
     public StructuredBuffer(Structure structure, ByteBuffer buffer){
         // on s'assure que le nombre d'octets du tableau buffer est un multiple de la taille totale de la structure
         // buffer doit étre un multiple car (je crois) va servir à stocker les donné présente dans structure
@@ -32,40 +31,23 @@ public class StructuredBuffer {
      */
     // elementIndex est un tableau 
     // fieldIndex est la partie de caractère d'un élement du tableau elementIndex
-    public int getU8(int fieldIndex, int elementIndex){
-        CheckIndex(fieldIndex, elementIndex);
 
+    // get getShot et getINt lèvent toutes les trois une IndexOutOfBoundsException si l'index qu'on leur donne est invalide,
+    public int getU8(int fieldIndex, int elementIndex){
         // utilisation de la méthode de structure et on convertie en unsigned
         int target = structure.offset(fieldIndex, elementIndex);
         return Byte.toUnsignedInt(buffer.get(target));   
     }
 
     public int getU16(int fieldIndex, int elementIndex){
-        CheckIndex(fieldIndex, elementIndex);
-
         // utilisation de la méthode de structure et on convertie en unsigned
         int target = structure.offset(fieldIndex, elementIndex);
         return Short.toUnsignedInt(buffer.getShort(target));
     }
 
     public int getS32(int fieldIndex, int elementIndex){
-        CheckIndex(fieldIndex, elementIndex);
-
         // utilisation de la méthode de structure
         int target = structure.offset(fieldIndex, elementIndex);
         return buffer.getInt(target);
-    }
-
-    /*
-     * class pour faire le check sans répetition de code 
-     * TODO peut étre à enlever/modifier si il faut prendre en compte le type de field
-     */
-    private void CheckIndex(int fieldIndex, int elementIndex){
-        if (fieldIndex < 0 || fieldIndex >= structure.totalSize()) {
-        throw new IndexOutOfBoundsException("Invalid field index: " + fieldIndex);
-    }
-    if (elementIndex < 0 || elementIndex >= size()) {
-        throw new IndexOutOfBoundsException("Invalid element index: " + elementIndex);
-    }
     }
 }

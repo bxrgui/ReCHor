@@ -5,13 +5,12 @@ import java.nio.ByteBuffer;
 import java.util.List;
 
 public final class BufferedPlatforms implements Platforms {
-    private List<String> stringTable;
-    private ByteBuffer buffer;
+    private final List<String> stringTable;
+    private final ByteBuffer buffer;
 
-    // TODO voir si on doit faire une copy pour imutable ou si c'est ok d'entrée les objet comme cela
-    public BufferedPlatforms(List<String> stringTable, ByteBuffer buffer){
-        this.stringTable = stringTable;
-        this.buffer = buffer;
+    public BufferedPlatforms(List<String> stringTable, ByteBuffer buffer) {
+        this.stringTable = List.copyOf(stringTable); 
+        this.buffer = buffer; 
     }
 
     @Override

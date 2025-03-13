@@ -1,6 +1,5 @@
 package ch.epfl.rechor.journey;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.NoSuchElementException;
 import java.util.function.LongConsumer;
@@ -58,47 +57,46 @@ public class ParetoFront {
      */
     public static class Builder {
         private long[] frontiere;
-        
-
-        ArrayList<Long> maList = new ArrayList<>();
+        private  int capacity;
+        private   int size; 
 
         public Builder(){
-            frontiere = new long[0]; // doit étre vide
+            frontiere = new long[2]; 
+            capacity = 2;
+            size = 0;
         }
 
         // copy
         public Builder(Builder that){
             this.frontiere = new long[that.frontiere.length];
             System.arraycopy(that.frontiere, 0, frontiere, 0, frontiere.length);
+            size = that.build().size();
+            capacity = that.frontiere.length;
         }
 
         public boolean isEmpty(){
-            return frontiere.length == 0;
+            return size == 0;
         }
 
         public Builder clear(){
-            frontiere = new long[0];
+            Arrays.fill(frontiere, 0);
+            size = 0;
             return this;
         }
 
 
 
         public Builder add(long packedTuple){
-            //prendre on compte le fait que si on copie le tableau il faut garder une trace de la liste
-            maList.clear();
-            for (long l : frontiere) {
-                maList.add(l);
-            }
-            int insertionPoint = maList.size();
+            int insertionPoint = size;
 
-            for (int i = 0; i < maList.size(); i++) {
+            for (int i = 0; i < size; i++) {
                 
                 // tuple sans le payload
                 long packedTupleNP1 = PackedCriteria.withPayload(packedTuple, 0);
-                long packedTupleNP2 = PackedCriteria.withPayload(maList.get(i), 0);
+                long packedTupleNP2 = PackedCriteria.withPayload(frontiere[i], 0);
 
                 // si le tuple à inserer se fait dominer ou est equal alors on arrete tout 
-                if (PackedCriteria.dominatesOrIsEqual(maList.get(i), packedTuple)) { // si le tuple qu'on veut ajouter se fait dominer ou égal
+                if (PackedCriteria.dominatesOrIsEqual(frontiere[i], packedTuple)) { // si le tuple qu'on veut ajouter se fait dominer ou égal
                     return this;
                 }
 
@@ -110,20 +108,64 @@ public class ParetoFront {
             }
             
 
+            // si on dépasse la limite on ajoute de la place
+            if(size == capacity){
+                capacity = (int) (size * 1.5);
+                long[] tempFrontiere = new long[capacity];
+                System.arraycopy(frontiere, 0, tempFrontiere, 0, frontiere.length);
+                frontiere = tempFrontiere;
+            }
+
+
             // on ajoute le tuple à inserer à l'emplacement
-            maList.add(insertionPoint, packedTuple);
+            int start = insertionPoint;  // Position de l'index du début du groupe à décaler
+            int end = size-1;    // Position de l'index de fin du groupe à décaler
+            int newStart = insertionPoint+1; // index de jusqu'à ou décaler le groupe
+
+            // décaler les valeurs
+            System.arraycopy(frontiere, start, frontiere, newStart, (end - start + 1));
+            
+
+
+            frontiere[insertionPoint] = packedTuple;
+            size += 1;
+
+
 
             // on suprime tout les tuple qui se font dominer par celui qu'on insere en faisant attention à pas suprimer celui qu'on a ajouté vue qu'il est equal à lui même
-            for (int i = maList.size() - 1; i >= 0; i--){
-                if (PackedCriteria.dominatesOrIsEqual(packedTuple, maList.get(i)) && i != insertionPoint) { // si le tuple qu'on veut ajouter se fait dominer ou égal
-                    maList.remove(i);
+            for (int i = size - 1; i >= 0; i--){
+                if (PackedCriteria.dominatesOrIsEqual(packedTuple, frontiere[i]) && i != insertionPoint) { // si le tuple qu'on veut ajouter se fait dominer ou égal
+                    // remplacer le tuple par -4444 car on utilise des valeurs entre -240 et 2080 donc risque de bugger avec un 0
+                    frontiere[i] = -4444; 
+                    size -= 1;
+
                 }
             }
 
-            // conversion en frontier long[]
-            frontiere = new long[maList.size()];
-            for (int i = 0; i < frontiere.length; i++) {
-                frontiere[i] = maList.get(i);
+
+            // on réarange les terme
+            int targeted = -1;
+            
+            for (int i = 0; i < capacity; i++) {
+                
+                // on cherche le première enmplacement vide
+                if (frontiere[i] == -4444 && targeted == -1){
+                    System.err.println(this);
+                    System.err.println("esque le tuple a l'emplacement " + i +" est -4444 alors que targeted vaux " + targeted);
+                    targeted = i;
+                } 
+                else if (targeted == -1){
+                    continue;
+                }
+
+                
+                if (frontiere[i] != -4444){
+                    frontiere[targeted] = frontiere[i];
+                    frontiere[i] = -4444;
+                    targeted += 1;
+
+                }
+
             }
 
             return this;
@@ -155,15 +197,15 @@ public class ParetoFront {
             }
 
             // on prend tout les tuple de that
-            for (long l : builder.frontiere) {
+            for (int i = 0; i < size; i++) {
                 boolean dominated = false;
 
                 // on prend tout les tuples de this
-                for (long m : this.frontiere) {
-                    System.out.println("that " + PakctoString(l)+ " est comparer avec " + "this " + PakctoString(m));
+                for (int j = 0; j < size; j++) {
+                    System.out.println("that " + PakctoString(builder.frontiere[i])+ " est comparer avec " + "this " + PakctoString(this.frontiere[j]));
                     // si au moins un tuple de this domine un tuple de that alors on arrete l'iteration et on prend le suivant
-                    if (PackedCriteria.dominatesOrIsEqual(m, l)){
-                        System.out.println("this " + PakctoString(m) + " domine " + "that " + PakctoString(l) );
+                    if (PackedCriteria.dominatesOrIsEqual(this.frontiere[j], builder.frontiere[i])){
+                        System.out.println("this " + PakctoString(this.frontiere[j]) + " domine " + "that " + PakctoString(that.frontiere[i]) );
                         dominated = true;
                         break;
                     }
@@ -171,7 +213,7 @@ public class ParetoFront {
 
                 // si on a trouvé aucun tuple qui se fait dominer alors on retourne directement false
                 if(!dominated){
-                    System.out.println(PakctoString(l) + " ne se fait dominer par aucun tuple");
+                    System.out.println(PakctoString(that.frontiere[i]) + " ne se fait dominer par aucun tuple");
                     return false;
                 }
             }
@@ -183,13 +225,14 @@ public class ParetoFront {
 
 
         public void forEach(LongConsumer action){
-            for (long value : frontiere) {
-                action.accept(value);
+            for (int i = 0; i < size; i++) {
+                action.accept(frontiere[i]);
             }
         }
 
-        public ParetoFront build(){
-            return new ParetoFront(frontiere.clone());
+        public ParetoFront build() {
+            long[] tempFrontier = Arrays.copyOf(frontiere, size);
+            return new ParetoFront(tempFrontier.clone());
         }
 
         @Override
@@ -198,7 +241,13 @@ public class ParetoFront {
             sg.append("[ ");
             
             for (int i = 0; i < frontiere.length; i++) {
-                sg.append(PakctoString(frontiere[i]));
+                if (i < size){
+                    sg.append(PakctoString(frontiere[i]));
+                }
+                else{
+                    sg.append(" (empty value= ").append(frontiere[i]).append(")");
+                }
+                
             }
 
             sg.append("]");
@@ -233,7 +282,10 @@ public class ParetoFront {
 
         // TODO : Débuggage uniquement ( à enlever )
         public long[] getFrontier() {
-            return frontiere;
+            long[] tempFrontier = Arrays.copyOf(frontiere, size);
+            return tempFrontier;
         }
     } 
+
+    
 }

@@ -133,4 +133,40 @@ public class MyStructuredBufferTest {
         assertEquals(3, s32Buffer.getS32(STATION_NAME_ID, 1));
     }
 
+    @Test
+    void testGetALL_ValidValues() {
+        final int SCOND_NAME_ID = 2;
+        /*
+         * ici on à 1 seul élements mais pour un tableau avec 3 champs [ALIAS_ID, STATION_NAME_ID, SCOND_NAME_ID] en U8, U16 et S32
+         * donc on a : 00 00 00 05  pour ALIAS_ID du premier élement
+         *             00 03        pour STATION_NAME_ID du premier élement
+         *             01           pour SCOND_NAME_ID du deuxième element
+         */
+        HexFormat hexFormat = HexFormat.ofDelimiter(" ");
+        byte[] bytes = hexFormat.parseHex("00 00 00 05 00 03 01");
+        ByteBuffer byteBuffer = ByteBuffer.wrap(bytes);
+        StructuredBuffer Buffer = new StructuredBuffer(new Structure(
+                new Structure.Field(ALIAS_ID, Structure.FieldType.S32),
+                new Structure.Field(STATION_NAME_ID, Structure.FieldType.U16),
+                new Structure.Field(SCOND_NAME_ID, Structure.FieldType.U8)
+        ), byteBuffer);
+        
+        // donc pour cette element on doit avoir  ALIAS_ID = 5 et  STATION_NAME_ID = 3 et SCOND_NAME_ID = 1
+        assertEquals(5, Buffer.getS32(ALIAS_ID, 0));
+        assertEquals(3, Buffer.getU16(STATION_NAME_ID, 0));
+        assertEquals(1, Buffer.getU8(SCOND_NAME_ID, 0));
+
+    }
+
+    /*
+     * Lance une erreur car le nombre d'élements de byteBuffer (3) n'est pas un multiple de ceux de STRUCTURE (2)
+     */
+    @Test
+    void excpetionThrowBuilder(){
+        HexFormat hexFormat = HexFormat.ofDelimiter(" ");
+        byte[] bytes = hexFormat.parseHex("00 05 00");
+        ByteBuffer byteBuffer = ByteBuffer.wrap(bytes);
+        assertThrows(IllegalArgumentException.class, () -> buffer = new StructuredBuffer(STRUCTURE, byteBuffer));
+    }
+
 }

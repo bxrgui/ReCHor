@@ -70,7 +70,7 @@ public class MyBufferedPlatformsTest {
      */
     @Test
     void stationId_returnsCorrectStationIndex() {
-        assertEquals(4, platforms.stationId(0)); // STATION_ID = 1
+        assertEquals(4, platforms.stationId(0)); // STATION_ID = 4
         assertEquals(3, platforms.stationId(1)); // STATION_ID = 3
     }
     
@@ -90,10 +90,5 @@ public class MyBufferedPlatformsTest {
     void stationId_throwsExceptionForInvalidIndex() {
         assertThrows(IndexOutOfBoundsException.class, () -> platforms.stationId(-1));
         assertThrows(IndexOutOfBoundsException.class, () -> platforms.stationId(2));
-    }
-
-    @Test   
-    void debugTest(){
-
     }
 }
