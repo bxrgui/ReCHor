@@ -8,7 +8,7 @@ import java.util.List;
 public final class BufferedStations implements Stations {
 
     private final List<String> stringTable;
-    private final ByteBuffer buffer;
+    private final StructuredBuffer buffer;
     private final static int NAME_ID = 0;
     private final static int LONGITUTDE_ID = 1;
     private final static int LATITUDE_ID = 2;
@@ -27,7 +27,7 @@ public final class BufferedStations implements Stations {
      */
     public BufferedStations(List<String> stringTable, ByteBuffer buffer) {
         this.stringTable = stringTable;
-        this.buffer = buffer;
+        this.buffer = new StructuredBuffer(STATION_STRUCTURE,buffer);
     }
 
     /**
@@ -37,8 +37,7 @@ public final class BufferedStations implements Stations {
      */
     @Override
     public String name(int id) {
-        int offset = STATION_STRUCTURE.offset(NAME_ID,id);
-        int nameIndex = Short.toUnsignedInt(buffer.getShort(offset));
+        int nameIndex = buffer.getU16(NAME_ID,id);
         return stringTable.get(nameIndex);
     }
 
@@ -49,8 +48,7 @@ public final class BufferedStations implements Stations {
      */
     @Override
     public double longitude(int id) {
-        int offset = STATION_STRUCTURE.offset(LONGITUTDE_ID, id);
-        int rawLongitude = buffer.getInt(offset);
+        int rawLongitude = buffer.getS32(LONGITUTDE_ID,id);
         return 360.0 * Math.scalb(rawLongitude, -32);
     }
 
@@ -61,9 +59,8 @@ public final class BufferedStations implements Stations {
      */
     @Override
     public double latitude(int id) {
-        int offset = STATION_STRUCTURE.offset(2, id);
-        int rawLatitude = buffer.getInt(offset);
-        return 360.0 * Math.scalb(rawLatitude, -32);
+        int rawLatitude = buffer.getS32(LATITUDE_ID, id);
+        return 360.0  * Math.scalb(rawLatitude, -32);
     }
 
     /**
@@ -72,6 +69,6 @@ public final class BufferedStations implements Stations {
      */
     @Override
     public int size() {
-        return buffer.capacity() / STATION_STRUCTURE.totalSize();
+        return buffer.size();
     }
 }
