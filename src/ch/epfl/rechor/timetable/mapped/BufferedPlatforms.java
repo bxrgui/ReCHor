@@ -6,37 +6,42 @@ import java.util.List;
 
 public final class BufferedPlatforms implements Platforms {
     private final List<String> stringTable;
-    private final ByteBuffer buffer;
+    private final StructuredBuffer structuredBuffer;
+    private final int NAME_ID = 0;
+    private final int STATION_ID = 1;
 
     public BufferedPlatforms(List<String> stringTable, ByteBuffer buffer) {
         this.stringTable = List.copyOf(stringTable); 
-        this.buffer = buffer; 
+        final Structure structure = new Structure(
+            new Structure.Field(NAME_ID, Structure.FieldType.U16),
+            new Structure.Field(STATION_ID, Structure.FieldType.U16) );
+        this.structuredBuffer = new StructuredBuffer(structure, buffer);
     }
 
+    // throw new IndexOutOfBoundsException() automatiquement lancé
     @Override
     public String name(int id) {
         if (id < 0 || id >= size()){
             throw new IndexOutOfBoundsException();
         }
-        // extrait de l'élement NAME_ID en multipliant par 4 soit le nombre d'octets pour un élement
-        int target = buffer.getShort(id * 4);
-        // avec l'id de la station on trouve la corespondance dans le stringTable
+        // on cherche l'id corespondant dans le structure et on donne ca corespondance dans la stringTable
+        int target = structuredBuffer.getU16(NAME_ID, id);
         return stringTable.get(target);
     }
 
+    // throw new IndexOutOfBoundsException() automatiquement lancé
     @Override
     public int stationId(int id) {
         if (id < 0 || id >= size()){
             throw new IndexOutOfBoundsException();
         }
-        // on multiplie par le nombre d'octet et on ajoute +2 pour extraire STATION_ID
-        return buffer.getShort(id * 4 + 2);
+        // on cherche l'id corespondant dans la structure
+        return structuredBuffer.getU16(STATION_ID, id);
     }
 
     @Override
     public int size() {
-        // on divise par le nombre d'octets que prend un élement donc 4
-        return buffer.capacity() / 4;
+        return structuredBuffer.size();
     }
 
 }
