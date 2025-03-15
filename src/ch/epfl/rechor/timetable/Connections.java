@@ -4,6 +4,7 @@ public interface Connections extends Indexed{
     /**
      * Retourne l'index de l'arrêt de départ de la liaison d'index donné
      * @param id l'index de la liaison
+     * @throws IndexOutOfBoundsException si l'index qu'on leur passe est invalide
      * @return l'index de l'arrêt de départ de la liaison d'index donné
      */
     int depStopId(int id);
@@ -11,6 +12,7 @@ public interface Connections extends Indexed{
     /**
      * Retourne l'heure de départ de la liaison d'index donné, exprimée en minutes après minuit
      * @param id l'index de la liaison
+     * @throws IndexOutOfBoundsException si l'index qu'on leur passe est invalide
      * @return l'heure de départ de la liaison d'index donné, exprimée en minutes après minuit
      */
     int depMins(int id);
@@ -18,6 +20,7 @@ public interface Connections extends Indexed{
     /**
      * Retourne l'index de l'arrêt d'arrivée de la liaison d'index donné
      * @param id l'index de la liaison
+     * @throws IndexOutOfBoundsException si l'index qu'on leur passe est invalide
      * @return l'index de l'arrêt d'arrivée de la liaison d'index donné
      */
     int arrStopId(int id);
@@ -25,6 +28,7 @@ public interface Connections extends Indexed{
     /**
      * Retourne l'heure d'arrivée de la liaison d'index donné, exprimée en minutes après minuit
      * @param id l'index de la liaison
+     * @throws IndexOutOfBoundsException si l'index qu'on leur passe est invalide
      * @return l'heure d'arrivée de la liaison d'index donné, exprimée en minutes après minuit
      */
     int arrMins(int id);
@@ -32,6 +36,7 @@ public interface Connections extends Indexed{
     /**
      * Retourne l'index de la course à laquelle appartient la liaison d'index donné
      * @param id l'index de la liaison
+     * @throws IndexOutOfBoundsException si l'index qu'on leur passe est invalide
      * @return l'index de la course à laquelle appartient la liaison d'index donné
      */
     int tripId(int id);
@@ -40,6 +45,7 @@ public interface Connections extends Indexed{
      * Retourne la position de la liaison d'index donné dans la course à laquelle elle appartient, la première liaison
      * d'une course ayant l'index 0
      * @param id l'index de la liaison
+     * @throws IndexOutOfBoundsException si l'index qu'on leur passe est invalide
      * @return la position de la liaison d'index donné dans la course à laquelle elle appartient
      */
     int tripPos(int id);
@@ -48,6 +54,7 @@ public interface Connections extends Indexed{
      * Retourne l'index de la liaison suivant celle d'index donné dans la course à laquelle elle appartient, ou l'index
      * de la première liaison de la course si la liaison d'index donné est la dernière de la course
      * @param id l'index de la liaison
+     * @throws IndexOutOfBoundsException si l'index qu'on leur passe est invalide
      * @return l'index de la liaison suivant celle d'index donné dans la course à laquelle elle appartient, ou l'index
      * de la première liaison de la course si la liaison d'index donné est la dernière de la course
      */
