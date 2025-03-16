@@ -70,7 +70,7 @@ public final class BufferedTransfers implements Transfers {
 
     @Override
     public int minutes(int id) {
-        return buffer.getU16(TRANSFER_MINUTES, id);
+        return buffer.getU8(TRANSFER_MINUTES, id);
     }
 
     @Override
