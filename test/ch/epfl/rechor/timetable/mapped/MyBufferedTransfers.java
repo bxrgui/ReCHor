@@ -25,7 +25,7 @@ public class MyBufferedTransfers {
          *
          * 00 01  00 03  05  = Départ 1 -> Arrivée 3 en 5 min
          * 00 02  00 03  07  = Départ 2 -> Arrivée 3 en 7 min
-         * 00 03  00 04  10  = Départ 3 -> Arrivée 4 en 10 min
+         * 00 03  00 04  0A  = Départ 3 -> Arrivée 4 en 10 min
          */
         byte[] bytes = hexFormat.parseHex("00 01 00 03 05 00 02 00 03 07 00 03 00 04 0A");
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
@@ -92,6 +92,9 @@ public class MyBufferedTransfers {
         int rangeForStation4 = transfers.arrivingAt(4);
         assertEquals(2, PackedRange.startInclusive(rangeForStation4));
         assertEquals(3, PackedRange.endExclusive(rangeForStation4));
+
+        int rangeForStation1 = transfers.arrivingAt(1);
+        assertEquals(0, PackedRange.length(rangeForStation1));
     }
 
     /*

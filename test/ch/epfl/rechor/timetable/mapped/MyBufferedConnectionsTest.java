@@ -26,21 +26,21 @@ public class MyBufferedConnectionsTest {
          *    -> DEP_MINUTES = 16
          *    -> ARR_STOP_ID = 2
          *    -> ARR_MINUTES = 21
-         *    -> TRIP_POS_ID = poids fort (pos) = 1 et poids faible (id) = 5
+         *    -> TRIP_POS_ID = 24 poids fort (id) = 1   et   les 8 poids faible (pos) = 5
          *    
          * Connexion 2 : 00 03 | 00 20 | 00 04 | 00 25 | 00 00 02 08
          *    -> DEP_STOP_ID = 3
          *    -> DEP_MINUTES = 32
          *    -> ARR_STOP_ID = 4
          *    -> ARR_MINUTES = 37
-         *    -> TRIP_POS_ID = poids fort (pos) = 2 et poids faible (id) = 8
+         *    -> TRIP_POS_ID = 24 poids fort (id) = 2   et   les 8 poids faible (pos) = 8
          *    
          * Connexion 3 : 00 05 | 00 30 | 00 06 | 00 40 | 00 00 03 10
          *    -> DEP_STOP_ID = 5
          *    -> DEP_MINUTES = 48
          *    -> ARR_STOP_ID = 6
          *    -> ARR_MINUTES = 64
-         *    -> TRIP_POS_ID = poids fort (pos) = 3 et poids faible (id) = 16
+         *    -> TRIP_POS_ID = 24 poids fort (id) = 3   et   les 8 poids faible (pos) = 16
          */
         byte[] bytes = hexFormat.parseHex(
                 "00 01 00 10 00 02 00 15 00 00 01 05 " +
@@ -97,16 +97,16 @@ public class MyBufferedConnectionsTest {
 
     @Test
     void tripId_returnsCorrectTripId() {
-        assertEquals(5, connections.tripId(0));
-        assertEquals(8, connections.tripId(1));
-        assertEquals(16, connections.tripId(2));
+        assertEquals(1, connections.tripId(0));
+        assertEquals(2, connections.tripId(1));
+        assertEquals(3, connections.tripId(2));
     }
 
     @Test
     void tripPos_returnsCorrectTripPosition() {
-        assertEquals(1, connections.tripPos(0));
-        assertEquals(2, connections.tripPos(1));
-        assertEquals(3, connections.tripPos(2));
+        assertEquals(5, connections.tripPos(0));
+        assertEquals(8, connections.tripPos(1));
+        assertEquals(16, connections.tripPos(2));
     }
 
     @Test

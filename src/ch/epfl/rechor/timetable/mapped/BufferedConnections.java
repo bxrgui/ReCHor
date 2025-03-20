@@ -61,14 +61,14 @@ public final class BufferedConnections implements Connections {
     @Override
     public int tripId(int id) {
         int target = buffer.getS32(TRIP_POS_ID, id);
-        return PackedRange.endExclusive(target);
+        return PackedRange.startInclusive(target);
     }
 
     // throw new IndexOutOfBoundsException() automatiquement lancé par les méthode get de StructuredBuffer
     @Override
     public int tripPos(int id) {
         int target = buffer.getS32(TRIP_POS_ID, id);
-        return PackedRange.startInclusive(target);
+        return PackedRange.length(target);
     }
 
     // throw new IndexOutOfBoundsException() automatiquement lancé par les méthode get de StructuredBuffer
