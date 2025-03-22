@@ -1,7 +1,6 @@
 package ch.epfl.rechor.timetable.mapped;
 
 import ch.epfl.rechor.timetable.*;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
@@ -10,9 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public record FileTimeTable(Path directory, List<String> stringTable, Stations stations, StationAliases stationAliases,
                             Platforms platforms, Routes routes, Transfers transfers) implements TimeTable {
