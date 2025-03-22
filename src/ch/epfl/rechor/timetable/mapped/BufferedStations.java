@@ -49,7 +49,7 @@ public final class BufferedStations implements Stations {
     @Override
     public double longitude(int id) {
         int rawLongitude = buffer.getS32(LONGITUTDE_ID,id);
-        return 360.0 * Math.scalb(rawLongitude, -32);
+        return rawLongitude * (360.0 / 4294967296.0);
     }
 
     /**
@@ -60,7 +60,7 @@ public final class BufferedStations implements Stations {
     @Override
     public double latitude(int id) {
         int rawLatitude = buffer.getS32(LATITUDE_ID, id);
-        return 360.0  * Math.scalb(rawLatitude, -32);
+        return rawLatitude * (360.0 / 4294967296.0);
     }
 
     /**
