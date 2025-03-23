@@ -17,6 +17,10 @@ public class JourneyExtractor {
 
     private ArrayList<Journey> list = new ArrayList<>();
 
+    /*
+     * profile contient toute les frontières pareto pour arriver à une gare voulue dans son constructeur
+     * donc il suffit de regarder la gare de départ pour trouver notre itinéraire A -> E 
+     */
     public List<Journey> journeys(Profile profile, int depStationId){
 
         ParetoFront pf = profile.forStation(depStationId);
@@ -24,6 +28,7 @@ public class JourneyExtractor {
         Connections connections = profile.connections();
         Trips trips = profile.trips();
         TimeTable timeTable = profile.timeTable();
+        int arrStationId = profile.arrStationId();
 
 
         pf.forEach((long criteria) -> {
@@ -38,15 +43,65 @@ public class JourneyExtractor {
             int intermediateStopsCount  = PackedRange.length(payload);
 
 
-
-            String destination = trips.destination(connectionId);
-            String route = timeTable.routes().name(connectionId);
-            Vehicle vehicle = timeTable.routes().vehicle(connectionId);
+            int depStopId = profile.connections().depStopId(connectionId); // par exemple Ecublens VD, EPFL
+            int depMins = profile.connections().depMins(connectionId); // par exemple 15h55
             
-            List<IntermediateStop> intermediateStops = new ArrayList<>();
+            int arrStopId = profile.connections().arrStopId(connectionId); // par exemple Ecublens VD, Bassenges
+            int arrMins = profile.connections().arrMins(connectionId); // par exemple 15h56 
 
-            Stop arrStop = new Stop(destination, route, criteria, depStationId);
-            Stop depStop = new Stop(destination, route, criteria, depStationId);
+            int tripId = profile.connections().tripId(connectionId); // id de la course utile pour savoir si on change de course (par exemple on sort de la course du m1)
+            int tripPos = profile.connections().tripPos(connectionId); // position dans la course TODO: a voir à quoi ca sert
+
+            // on itère pour skip le nombre de fois qu'il y a d'arrêts intermédiaires (dans l'exemple ca serai 4 fois)
+            // y a -1 car on fait déja une fois le nextConnectionId avant l'itération
+            int nextConnectionId = profile.connections().nextConnectionId(connectionId);
+            for (int i = 0; i < intermediateStopsCount-1; i++) {  
+                nextConnectionId = profile.connections().nextConnectionId(connectionId);
+            }
+            
+            // TODO: ajouter à legs une étape INITIAL à pied si besoin
+
+            if (tripId != profile.connections().tripPos(nextConnectionId)){
+                // ajoute à legs une étape à pied si on doit aller dans une autre gare
+            }
+            
+
+            //TODO: ajouter à legs la première étape de depStopId -> arrStopId
+
+            // refaire le même processus pour chaque changement
+            while (change > 0){
+                change--;
+                connectionId = nextConnectionId;
+                // TODO: ajouter une étape à pied entre chaque étape (demander se qu'il se passe si dans même gare ou un truc dans le genre)
+
+                /*
+                 * dans la frontière pareto du profile de la gare suivante on cherche le tuple qui correspond 
+                 * avec le changement et l'heure d'arrivé
+                 */
+                ParetoFront actual_profile = profile.forStation(connectionId);
+                long tuple = actual_profile.get(arrTime, change); // peut lancer une excepetion
+
+                // On recommence le processuse avec cette fois un tuple depuis cette gare là
+                payload = PackedCriteria.payload(tuple);
+                connectionId  = PackedRange.startInclusive(payload);
+                intermediateStopsCount  = PackedRange.length(payload);
+
+                // on reprend les informations nécessaire avec 
+                depStopId = profile.connections().depStopId(connectionId);
+                depMins = profile.connections().depMins(connectionId); 
+                arrStopId = profile.connections().arrStopId(connectionId); 
+                arrMins = profile.connections().arrMins(connectionId); 
+                tripId = profile.connections().tripId(connectionId); 
+                tripPos = profile.connections().tripPos(connectionId); 
+
+                for (int i = 0; i < intermediateStopsCount; i++) {  
+                    nextConnectionId = profile.connections().nextConnectionId(nextConnectionId);
+                }
+
+                //TODO: ajouter à legs la nouvel étape de depStopId -> arrStopId
+            }
+
+            // TODO: ajouter à legs une étape FINAL à pied si besoin
 
 
             Leg leg1 = new Leg.Foot(depStop, depTime, arrStop, arrTime);
@@ -64,3 +119,5 @@ public class JourneyExtractor {
         return list;
     }
 }
+
+
