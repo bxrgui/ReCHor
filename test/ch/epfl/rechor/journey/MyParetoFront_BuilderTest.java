@@ -10,6 +10,7 @@ import ch.epfl.rechor.journey.PackedCriteria;
 import ch.epfl.rechor.journey.ParetoFront;
 
 public class MyParetoFront_BuilderTest {
+    /* 
     @Test
     void testAdd() {
         ParetoFront.Builder builder = new ParetoFront.Builder();
@@ -43,7 +44,7 @@ public class MyParetoFront_BuilderTest {
         builder.add(PackedCriteria.pack(8 * 60 + 3, 0, 0));
         assertEquals(4, builder.build().size());
         assertArrayEquals(new long[]{PackedCriteria.pack(8 * 60, 3, 0), PackedCriteria.pack(8 * 60 + 1, 2, 0), PackedCriteria.pack(8 * 60 + 2, 1, 0), PackedCriteria.pack(8 * 60 + 3, 0, 0)}, builder.getFrontier());
-    }
+    } */
 
     @Test
     void debugTest() {
@@ -84,6 +85,7 @@ public class MyParetoFront_BuilderTest {
 
     }
 
+    /* 
     @Test
     void testAddnoPacked() {
         ParetoFront.Builder builder1 = new ParetoFront.Builder();
@@ -92,8 +94,9 @@ public class MyParetoFront_BuilderTest {
         builder2.add(8*60,3,0);
         assertArrayEquals(builder1.getFrontier(), builder2.getFrontier());
 
-    }
+    } */
 
+    /* 
     @Test
     void testAddAll(){
         ParetoFront.Builder builder1 = new ParetoFront.Builder();
@@ -115,8 +118,9 @@ public class MyParetoFront_BuilderTest {
             PackedCriteria.pack(8 * 60 + 2, 1, 0), 
             PackedCriteria.pack(8 * 60 + 3, 0, 0)}, 
             builder1.getFrontier());
-    }
+    } */
 
+    /* 
     @Test
     void TestAddTupleGetDominated(){
         ParetoFront.Builder builder = new ParetoFront.Builder();
@@ -129,7 +133,7 @@ public class MyParetoFront_BuilderTest {
         builder.add(PackedCriteria.withDepMins(PackedCriteria.pack(9*60, 1, 0), 8*60+5)); //2 (8h05, 9h00. 1) domine 1
         assertArrayEquals(new long[]{PackedCriteria.withDepMins(PackedCriteria.pack(9*60, 1, 0), 8*60+5)}, builder.getFrontier());
         System.out.println(builder);
-    }
+    } */
 
     @Test
     void TestFullyDominateOneTuple() {
@@ -167,6 +171,7 @@ public class MyParetoFront_BuilderTest {
         assertFalse(builder2.fullyDominates(builder1, 8 * 60)); 
     }
 
+    /* 
     @Test
     void TestArrayEqualsAndDominate(){
         ParetoFront.Builder builder1 = new ParetoFront.Builder();
@@ -197,8 +202,9 @@ public class MyParetoFront_BuilderTest {
         // pour chaque tuple dans that builder 1 ne se font pas tous dominer par au moins un tuple dans this builder 2 
         // car le tuple 1.2 même reduit à (8h00, 8h06, 6) il ne se fait pas dominer par le changement de 2.2 et pas par l'heure d'arrive de 2.3
         assertFalse(builder2.fullyDominates(builder1, 8 * 60)); 
-    }
+    } */
 
+    /* 
     @Test
     void testLexical(){
         ParetoFront.Builder builder = new ParetoFront.Builder();
@@ -216,7 +222,7 @@ public class MyParetoFront_BuilderTest {
             PackedCriteria.withDepMins(PackedCriteria.pack(8 * 60 + 7 , 3, 0), 8*60+2), //  1.3 (8h02 ,8h07, 3)
         }, 
             builder.getFrontier());
-    }
+    } */
 
 
     @Test

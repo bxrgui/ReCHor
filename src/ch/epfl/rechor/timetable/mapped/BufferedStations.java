@@ -1,7 +1,6 @@
 package ch.epfl.rechor.timetable.mapped;
 
 import ch.epfl.rechor.timetable.Stations;
-
 import java.nio.ByteBuffer;
 import java.util.List;
 

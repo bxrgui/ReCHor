@@ -5,6 +5,11 @@ import ch.epfl.rechor.timetable.Transfers;
 import java.nio.ByteBuffer;
 import java.util.NoSuchElementException;
 
+/**
+ * Implémentation de l'interface Transfers permettant d'accéder à une table de changements représentée de manière aplatie. 
+ * 
+ * @author Eliot Gugler
+ */
 public final class BufferedTransfers implements Transfers {
     private final StructuredBuffer buffer;
     private final int[] gareChange;
@@ -19,6 +24,12 @@ public final class BufferedTransfers implements Transfers {
             Structure.field(TRANSFER_MINUTES, Structure.FieldType.U8)
     );
 
+    /**
+     * Construit une instance de BufferedTransfers en utilisant le buffer contenant les données aplaties des changements.
+     * Cette méthode construit également un tableau d'intervalles empaqueté des index des changements arrivant à une gare.
+     *
+     * @param buffer Le tableau d'octets contenant les données des changements aplatis
+     */
     public BufferedTransfers(ByteBuffer buffer){
         this.buffer = new StructuredBuffer(TRANSFER_STRUCTURE, buffer);
 
@@ -58,26 +69,62 @@ public final class BufferedTransfers implements Transfers {
         
     }
 
+    /**
+     * Retourne la taille de la table des données aplaties.
+     *
+     * @return Le nombre d'éléments dans la table des données aplaties.
+     */
     @Override
     public int size() {
         return buffer.size();
     }
 
+    /**
+     * Retourne l'identifiant de la gare de départ pour un changement donné.
+     *
+     * @param id L'identifiant du changement
+     * @return L'identifiant de la gare de départ
+     * @throws IndexOutOfBoundsException Si l'identifiant est en dehors des limites de la table
+     */
     @Override
     public int depStationId(int id) {
         return buffer.getU16(DEP_STATION_ID, id);
     }
 
+    /**
+     * Retourne la durée en minutes du changement spécifié.
+     *
+     * @param id L'identifiant du changement
+     * @return La durée en minutes du changement
+     * @throws IndexOutOfBoundsException Si l'identifiant est en dehors des limites de la table
+     */
     @Override
     public int minutes(int id) {
         return buffer.getU8(TRANSFER_MINUTES, id);
     }
 
+    /**
+     * Retourne l'intervalle empaqueté des changements dont la gare d'arrivée est celle spécifiée par l'identifiant 
+     * de la gare d'arrivée.
+     *
+     * @param stationId L'identifiant de la gare d'arrivée
+     * @return L'intervalle empaqueté des changements pour la gare d'arrivée
+     * @throws IndexOutOfBoundsException Si l'identifiant de la gare est en dehors des limites
+     */
     @Override
     public int arrivingAt(int stationId) {
         return gareChange[stationId];
     }
 
+    /**
+     * Retourne la durée en minutes du changement entre deux gares spécifiées.
+     *
+     * @param depStationId L'identifiant de la gare de départ
+     * @param arrStationId L'identifiant de la gare d'arrivée
+     * @return La durée en minutes du changement entre les deux gares
+     * @throws NoSuchElementException Si aucun changement n'existe entre les gares spécifiées
+     * @throws IndexOutOfBoundsException Si l'identifiant de la gare est en dehors des limites     
+     */
     @Override
     public int minutesBetween(int depStationId, int arrStationId) {
         for (int i = 0; i < size(); i++) {

@@ -4,8 +4,15 @@ import java.util.Arrays;
 import java.util.NoSuchElementException;
 import java.util.function.LongConsumer;
 
-// doit étre immuable
-//TODO: bien verifier l'immuabilité
+/**
+ * Classe utilitaire représentant une frontière de Pareto pour le traitement 
+ * de données de voyage compressées sous forme de tuples. 
+ * Ces données sont stockées selon des critères d'optimisation 
+ * et cette classe en permet l'accès.
+ * 
+ * @author Anas Bergui (TODO: ton sciper code)
+ * @author Eliot Gugler
+ */
 public class ParetoFront {
 
     private final long[] tuples;
@@ -51,22 +58,31 @@ public class ParetoFront {
 
 
 
-    /*
-     * Class imbriqué
-     * 
+    /**
+     * Classe représentant un bâtisseur de frontière de Pareto.
+     * Permet de construire une frontière en ajoutant des tuples 
+     * tout en respectant les contraintes de dominance.
+     *
      */
     public static class Builder {
         private long[] frontiere;
-        private  int capacity;
-        private   int size; 
+        private  int capacity; // la capacité d'élements que possède la list
+        private  int size; // le nombre d'élements que la list contient
 
+        /**
+         * Construit un bâtisseur avec une frontière initialement vide.
+         */
         public Builder(){
             frontiere = new long[2]; 
             capacity = 2;
             size = 0;
         }
 
-        // copy
+        /**
+         * Construit un bâtisseur en copiant les attributs d'un autre bâtisseur donné.
+         *
+         * @param that le bâtisseur à copier
+         */
         public Builder(Builder that){
             this.frontiere = new long[that.frontiere.length];
             System.arraycopy(that.frontiere, 0, frontiere, 0, frontiere.length);
@@ -74,10 +90,20 @@ public class ParetoFront {
             capacity = that.frontiere.length;
         }
 
+        /**
+         * Indique si la frontière en cours de construction est vide.
+         *
+         * @return true si la frontière est vide, false sinon
+         */
         public boolean isEmpty(){
             return size == 0;
         }
 
+        /**
+         * Vide la frontière en cours de construction.
+         *
+         * @return la frontière en construction
+         */
         public Builder clear(){
             Arrays.fill(frontiere, 0);
             size = 0;
@@ -86,6 +112,15 @@ public class ParetoFront {
 
 
 
+        /**
+         * Ajoute un tuple empaqueté à la frontière en construction.
+         * L'ajout est effectué seulement si le tuple n'est pas dominé 
+         * ou égal à un tuple existant. Les tuples dominés par le nouveau 
+         * sont supprimés.
+         *
+         * @param packedTuple le tuple empaqueté à ajouter
+         * @return la frontière en construction
+         */
         public Builder add(long packedTuple){
             int insertionPoint = size;
 
@@ -172,11 +207,24 @@ public class ParetoFront {
         }
 
 
-
+        /**
+         * Ajoute un tuple avec les critères donnés à la frontière en construction.
+         *
+         * @param arrMins l'heure d'arrivée en minutes
+         * @param changes le nombre de changements
+         * @param payload la charge utile
+         * @return la frontière en construction
+         */
         public Builder add(int arrMins, int changes, int payload){
             return add(PackedCriteria.pack(arrMins, changes, payload));
         }
 
+        /**
+         * Ajoute tous les tuples d'un autre bâtisseur à la frontière en construction.
+         *
+         * @param that le bâtisseur contenant les tuples à ajouter
+         * @return la frontière en construction
+         */
         public Builder addAll(Builder that){
             for (long l : that.frontiere) {
                 this.add(l);
@@ -184,8 +232,13 @@ public class ParetoFront {
             return this;
         }
 
-        /*
-         * on pourrait aussi utiliser un stream pour cette méthode mais à voir
+        /**
+         * Vérifie si chaque tuple de la frontière d'un bâtisseur 
+         * est dominé ou égal à au moins un tuple de la frontière actuelle.
+         *
+         * @param that le bâtisseur contenant la frontière à vérifier
+         * @param depMins l'heure de départ à utiliser pour les tuples de l'autre bâtisseur
+         * @return true si la condition est remplie, false sinon
          */
         public boolean fullyDominates(Builder that, int depMins){
             // preserve l'imuabilité
@@ -224,17 +277,32 @@ public class ParetoFront {
 
 
 
+        /**
+         * Permet de parcourir en itérant chaque élément de la frontière
+         *
+         * @param action l'action à appliquer à chaque tuple
+         */
         public void forEach(LongConsumer action){
             for (int i = 0; i < size; i++) {
                 action.accept(frontiere[i]);
             }
         }
 
+        /**
+         * Construit la frontière de Pareto à partir des tuples de la frontière en construction.
+         *
+         * @return la frontière de Pareto construite
+         */
         public ParetoFront build() {
             long[] tempFrontier = Arrays.copyOf(frontiere, size);
             return new ParetoFront(tempFrontier.clone());
         }
 
+        /**
+         * Retourne une représentation en chaîne de caractères lisible de la frontière en construction.
+         *
+         * @return une chaîne de caractères représentant la frontière
+         */
         @Override
         public String toString() { 
             StringBuilder sg = new StringBuilder();
@@ -256,8 +324,11 @@ public class ParetoFront {
         }
 
 
-        /*
-         * méthode rajouter pour débbugage
+        /**
+         * Convertit un tuple empaqueté en une chaîne de caractères lisible.
+         *
+         * @param pack le tuple empaqueté
+         * @return une représentation en chaîne de caractères du tuple
          */
         public String PakctoString(long pack) { 
             StringBuilder sg = new StringBuilder();
@@ -278,12 +349,6 @@ public class ParetoFront {
 
             
             return sg.toString();
-        }
-
-        // TODO : Débuggage uniquement ( à enlever )
-        public long[] getFrontier() {
-            long[] tempFrontier = Arrays.copyOf(frontiere, size);
-            return tempFrontier;
         }
     } 
 
