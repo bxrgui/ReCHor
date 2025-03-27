@@ -18,154 +18,213 @@ import java.util.List;
 public class JourneyExtractor {
     private JourneyExtractor(){}
 
-    private ArrayList<Journey> list = new ArrayList<>();
+
 
     /*
      * profile contient toute les frontières pareto pour arriver à une gare voulue dans son constructeur
-     * donc il suffit de regarder la gare de départ pour trouver notre itinéraire A -> E 
+     * donc il suffit de regarder la gare de départ pour trouver notre itinéraire A -> E
+     * 
+     * 1. d'abord verifier si une étape à pied initial est requis
+     * 2. faire la première liaisons entre la gare de départ et la suivante
+     * 3. continuer le processus pour chaque changement dans le trajet en alternant avec une étape à pied
+     * 4. ajouter une étape à pied final si besoin 
      */
-    public List<Journey> journeys(Profile profile, int depStationId){
+    public static List<Journey> journeys(Profile profile, int depStationId){
+        ArrayList<Journey> list = new ArrayList<>();
 
+        // Utilisation des différentes class pour crée un iténéraire
         ParetoFront pf = profile.forStation(depStationId);
 
         int arrStationId = profile.arrStationId();
 
-        Connections connections = profile.connections();
+        Connections connections = profile.connections(); 
         Trips trips = profile.trips();
         TimeTable timeTable = profile.timeTable();
-        Transfers transfers = timeTable.transfers();
+        Transfers transfers = timeTable.transfers(); 
         Platforms platforms = timeTable.platforms();
         Routes routes = timeTable.routes();
         Stations stations = timeTable.stations();
 
-
-        //TODO: voir si on va avoir besoin de tout se qui est Trips Transfers Routes Platforms ect... et voir comment ils s'utilise
-        //TODO: J'imagine qu'ils s'utilisent pour initialiser une instance de Leg mais à voir
-
+        // parcourir tout les tuple du profile de la garre d'arrivé pour faire les différent iténéraire
         pf.forEach((long criteria) -> {
             ArrayList<Leg> legs = new ArrayList<>();
             List<IntermediateStop> intermediateStops = new ArrayList<>();
             
-            //TODO: voir la difference entre depMins et dep Time ainsi que arrTime et arrMins
+            // par exemple on utilise le tuple (15h55, 17h57, 3) qui indique qu'on part d'ici à 15h55 et arrive à la garre final à 17h57 en 3 changements
             int depTime = PackedCriteria.depMins(criteria);
             int arrTime = PackedCriteria.arrMins(criteria);
             int change = PackedCriteria.changes(criteria);
             int payload = PackedCriteria.payload(criteria);
 
+            // information pour la liaisons notament la prochainne liaison (id de Ecublens VD, Bassenges) et le nombre d'arret intermediaire (4 dans l'exemple)
             int connectionId  = PackedRange.startInclusive(payload);
             int intermediateStopsCount  = PackedRange.length(payload);
 
+            // la première liaison : 15h55 Ecublens VD, EPFL -> 15h56 Ecublens VD, Bassenges
             int depStopId = profile.connections().depStopId(connectionId); // par exemple Ecublens VD, EPFL
             int depMins = profile.connections().depMins(connectionId); // par exemple 15h55
-            
             int arrStopId = profile.connections().arrStopId(connectionId); // par exemple Ecublens VD, Bassenges
             int arrMins = profile.connections().arrMins(connectionId); // par exemple 15h56 
 
-            int tripId = profile.connections().tripId(connectionId); // id de la course utile pour savoir si on change de course (par exemple on sort de la course du m1)
-            int tripPos = profile.connections().tripPos(connectionId); // position dans la course TODO: a voir à quoi ca sert
+            int tripId = profile.connections().tripId(connectionId); // id de la course 
+            int tripPos = profile.connections().tripPos(connectionId); // position dans la course
 
-            // on itère pour skip le nombre de fois qu'il y a d'arrêts intermédiaires (dans l'exemple ca serai 4 fois)
-            int nextConnectionId = profile.connections().nextConnectionId(connectionId);
+
+            // On ajoute une étape à pied pour le début dans le cas ou il y a besoin
+            // TODO peut étre utilisation de isTransfer() de leg
+            if (depStationId != depStopId){ 
+                Stop FootDepStop = new Stop(stations.name(depStationId), platforms.name(depStationId), stations.longitude(depStationId), stations.latitude(depStationId)); 
+                Stop FootArrStop = new Stop(stations.name(depStopId), platforms.name(depStopId), stations.longitude(depStopId), stations.latitude(depStopId)); 
+
+                int walkingMinutes = transfers.minutesBetween(timeTable.stationId(arrStopId), timeTable.stationId(depStopId)); // Durée à pied
+                LocalDateTime footDepTime = profile.date().atStartOfDay().plusMinutes(depTime);
+                LocalDateTime footArrTime = footDepTime.plusMinutes(walkingMinutes);
+
+                Leg InitialFoot = new Leg.Foot(FootDepStop, footDepTime, FootArrStop, footArrTime);
+                legs.add(InitialFoot);
+            }
+
+            /*
+             * on itère pour skip le nombre de fois qu'il y a d'arrêts intermédiaires (dans l'exemple ca serai 4 fois)
+             * en faisant ca on devrai arrivé à 16h01 à Renens VD, gare
+             */
+            // et permet de faire la list des arrete intermédiaires en itérant les liaisons
             for (int i = 0; i < intermediateStopsCount; i++) {  
-                nextConnectionId = profile.connections().nextConnectionId(nextConnectionId);
+                // Passer à la liaison suivante
+                connectionId = profile.connections().nextConnectionId(connectionId);
 
-                //TODO: verifier la fiabilité du bloc
-                ParetoFront next_profile = profile.forStation(nextConnectionId);
-                long tuple = next_profile.get(arrTime, change);
+                // Obtenir les informations sur la liaison depuis l'interface Connections
+                int _depStopId = connections.depStopId(connectionId);
+                int _depMins = connections.depMins(connectionId);
+                arrStopId = connections.arrStopId(connectionId);
+                arrMins = connections.arrMins(connectionId);
 
-                int NextDepTime = PackedCriteria.depMins(tuple);
-                int NextArrTime = PackedCriteria.arrMins(tuple);
 
-                Stop nextDepStop = new Stop(stations.name(nextConnectionId), platforms.name(nextConnectionId), stations.longitude(nextConnectionId), stations.latitude(nextConnectionId));
-                LocalDateTime LocalNextDepTime = profile.date().atStartOfDay().plusMinutes(NextDepTime);
-                LocalDateTime LocalNextArrTime = profile.date().atStartOfDay().plusMinutes(NextArrTime);
-                intermediateStops.add(new IntermediateStop(nextDepStop, LocalNextArrTime, LocalNextDepTime));
+                Stop arrStop = new Stop(stations.name(arrStopId), platforms.name(arrStopId), stations.longitude(arrStopId), stations.latitude(arrStopId));
+                LocalDateTime LocalDepTime = profile.date().atStartOfDay().plusMinutes(_depMins);
+                LocalDateTime LocalArrTime = profile.date().atStartOfDay().plusMinutes(arrMins);
+                intermediateStops.add(new IntermediateStop(arrStop, LocalArrTime, LocalDepTime));
             }
             
 
-
-            // TODO: ajouter à legs une étape INITIAL à pied si besoin
-            if (tripId != profile.connections().tripPos(nextConnectionId)){
-                // ajoute à legs une étape à pied si on doit aller dans une autre gare
-            }
-            
-
-            //TODO: voir si tripId est la bonne utilisation 
-            //-------------------------------------------[Bloc qui ajout une itinériare]----------------------------------------------------------------
+            // dans l'exemple on aurai donc 15h55 de Ecublens VD, EPFL pour arriver à 16h01 à Renens VD, gare
+            // Permet d'ajouter un itinériare de type transport 
             Stop depStop = new Stop(stations.name(depStopId), platforms.name(depStopId), stations.longitude(depStopId), stations.latitude(depStopId));
             LocalDateTime LocalDepTime = profile.date().atStartOfDay().plusMinutes(depMins);
+
             Stop arrStop = new Stop(stations.name(arrStopId), platforms.name(arrStopId), stations.longitude(arrStopId), stations.latitude(arrStopId));
             LocalDateTime LocalArrTime = profile.date().atStartOfDay().plusMinutes(arrMins);
-            Vehicle vehicle = routes.vehicle(tripId);
-            String route = routes.name(tripId);
+
+            int routeId = trips.routeId(tripId);
+            Vehicle vehicle = routes.vehicle(routeId);
+            String route = routes.name(routeId);
             String destination = trips.destination(tripId);
 
             Leg transport = new Leg.Transport(depStop, LocalDepTime, arrStop, LocalArrTime, intermediateStops, vehicle, route, destination);
             legs.add(transport);
-            //--------------------------------------------------------------------------------------------------------------------------------------------
 
-            // refaire le même processus pour chaque changement
+
+
+            // refaire le même processus pour chaque changement en ajoutant une étape à pied entre deux
             while (change > 0){
                 change--;
-                connectionId = nextConnectionId;
-                Stop FootDepStop = arrStop;
-                LocalDateTime FootLocalDepTime = LocalArrTime;
+                intermediateStops.clear();
+                // on garde en mémoire les informations de la gare à laquelle on est arrivé pour le départ du trajet à pied
+                Stop FootDepStop = arrStop; // le début du trajet à pied est la gare à laquelle on était arrivé donc par exemple Renens VD, gare
+                int FootDepId = arrStopId; // idem
+                LocalDateTime footDepTime = LocalArrTime;
+
                 
-                //-------------------------------------[Bloc pour mettre à jours les information depuis la nouvelle gare]---------------------------------------
-                /*
+                /* On recommence le même processus mais pour la gare suivante.
                  * dans la frontière pareto du profile de la gare suivante on cherche le tuple qui correspond 
                  * avec le changement et l'heure d'arrivé
                  */
-                ParetoFront actual_profile = profile.forStation(connectionId);
-                long tuple = actual_profile.get(arrTime, change); // peut lancer une excepetion
+                int stationId = timeTable.stationId(profile.connections().arrStopId(connectionId));
+                ParetoFront paretoFront = profile.forStation(stationId);
+                long tuple = paretoFront.get(arrTime, change); // on trouve par exemple le tuple (16h08, 17h57, 2)
 
                 // On recommence le processuse avec cette fois un tuple depuis cette gare là
                 payload = PackedCriteria.payload(tuple);
                 connectionId  = PackedRange.startInclusive(payload);
                 intermediateStopsCount  = PackedRange.length(payload);
 
-                // on reprend les informations nécessaire avec 
+                // on reprend les informations pour la liaison 
                 depStopId = profile.connections().depStopId(connectionId);
                 depMins = profile.connections().depMins(connectionId); 
                 arrStopId = profile.connections().arrStopId(connectionId); 
                 arrMins = profile.connections().arrMins(connectionId); 
+
+                // on trouve par exemple 16h08 de Renens VD -> 16h14 à Lausanne en arrête intermédiaire de 0
                 tripId = profile.connections().tripId(connectionId); 
                 tripPos = profile.connections().tripPos(connectionId); 
-                //--------------------------------------------------------------------------------------------------------------------------------------------
 
                 
 
-
+                // on itère pour skip le nombre de fois qu'il y a d'arrêts intermédiaires (dans l'exemple ca serai 4 fois)
+                // et permet de faire la list des arrete intermédiaires
                 for (int i = 0; i < intermediateStopsCount; i++) {  
-                    nextConnectionId = profile.connections().nextConnectionId(nextConnectionId);
-
-                    // TODO: ajouter le reste ...
+                    // Passer à la liaison suivante
+                    connectionId = profile.connections().nextConnectionId(connectionId);
+    
+                    // Obtenir les informations sur la liaison depuis l'interface Connections
+                    int _depStopId = connections.depStopId(connectionId);
+                    int _depMins = connections.depMins(connectionId);
+                    arrStopId = connections.arrStopId(connectionId);
+                    arrMins = connections.arrMins(connectionId);
+    
+    
+                    arrStop = new Stop(stations.name(arrStopId), platforms.name(arrStopId), stations.longitude(arrStopId), stations.latitude(arrStopId));
+                    LocalDepTime = profile.date().atStartOfDay().plusMinutes(_depMins);
+                    LocalArrTime = profile.date().atStartOfDay().plusMinutes(arrMins);
+                    intermediateStops.add(new IntermediateStop(arrStop, LocalArrTime, LocalDepTime));
                 }
 
-                //-------------------------------------[Bloc qui ajout un itinériare à pied et en Vehicule]----------------------------------------------------
+
+
+                /*
+                 * Création de l'étape de transport 
+                 */
                 depStop = new Stop(stations.name(depStopId), platforms.name(depStopId), stations.longitude(depStopId), stations.latitude(depStopId));
-                LocalDepTime = profile.date().atStartOfDay().plusMinutes(depTime);
+                LocalDepTime = profile.date().atStartOfDay().plusMinutes(depMins); //TODO moyen d'utiliser à la place depTime = PackedCriteria.depMins(criteria) 
                 arrStop = new Stop(stations.name(arrStopId), platforms.name(arrStopId), stations.longitude(arrStopId), stations.latitude(arrStopId));
-                LocalArrTime = profile.date().atStartOfDay().plusMinutes(arrTime);
-                vehicle = routes.vehicle(tripId);
-                route = routes.name(tripId);
+                LocalArrTime = profile.date().atStartOfDay().plusMinutes(arrMins);
+                routeId = trips.routeId(tripId);
+                vehicle = routes.vehicle(routeId);
+                route = routes.name(routeId);
                 destination = trips.destination(tripId);
 
-                // on ajoute les PIED !
-                Stop FootArrStop = depStop;
-                LocalDateTime FootLocalArrTime = LocalDepTime;
-                Leg PIED = new Leg.Foot(FootDepStop, FootLocalDepTime, FootArrStop, FootLocalArrTime);
+                /*
+                 * Initier une étape à pied juste avant pour alterné trajet à pied et en Transport
+                 */
+                Stop FootArrStop = depStop; // la gare d'arrivé du trjaet à pied est celle à laquelle on va partir donc par exemple Lausanne
+                int FootArrId = depStopId; // idem
+                int walkingMinutes = transfers.minutesBetween(timeTable.stationId(FootDepId), timeTable.stationId(FootArrId)); // Durée à pied
+                LocalDateTime footArrTime = footDepTime.plusMinutes(walkingMinutes);
+
+                // ajout du trajet à pied
+                Leg PIED = new Leg.Foot(FootDepStop, footDepTime, FootArrStop, footArrTime);
                 legs.add(PIED);
 
-                // ajouter à legs la nouvel étape de depStopId -> arrStopId
+                // ajouter à legs la nouvel étape Renens VD à 16h08 -> à Lausanne à 16h14.
                 transport = new Leg.Transport(depStop, LocalDepTime, arrStop, LocalArrTime, intermediateStops, vehicle, route, destination);
                 legs.add(transport);
-                //--------------------------------------------------------------------------------------------------------------------------------------------
             }
 
-            // TODO: ajouter à legs une étape FINAL à pied si besoin
-            if (tripId != profile.connections().tripPos(nextConnectionId)){
-                // ajoute à legs une étape à pied si on doit aller dans une autre gare
+
+            
+            // On ajoute une étape à pied pour la fin dans le cas ou il y a besoin
+            if (arrStopId != arrStationId){
+                Stop FootDepStop = new Stop(stations.name(arrStopId), platforms.name(arrStopId), stations.longitude(arrStopId), stations.latitude(arrStopId)); 
+                Stop FootArrStop = new Stop(stations.name(arrStationId), platforms.name(arrStationId), stations.longitude(arrStationId), stations.latitude(arrStationId)); 
+
+                int walkingMinutes = transfers.minutesBetween(timeTable.stationId(arrStopId), timeTable.stationId(arrStationId));
+            
+                // Calcul des horaires de l'étape
+                LocalDateTime footDepTime = profile.date().atStartOfDay().plusMinutes(arrMins);
+                LocalDateTime footArrTime = footDepTime.plusMinutes(walkingMinutes);
+
+                Leg FinalFoot = new Leg.Foot(FootDepStop, footDepTime, FootArrStop, footArrTime);
+                legs.add(FinalFoot);
             }
 
             Journey journey = new Journey(legs);
@@ -178,6 +237,7 @@ public class JourneyExtractor {
 
         return list;
     }
+
 }
 
 
