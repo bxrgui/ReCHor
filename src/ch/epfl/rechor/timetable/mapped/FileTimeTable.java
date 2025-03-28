@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -31,7 +32,8 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
         final Path routesPath = directory.resolve("routes.bin");
         final Path transfersPath = directory.resolve("transfers.bin");
 
-        List<String> stringTable = List.copyOf(Files.readAllLines((stringsPath)));
+
+        List<String> stringTable = List.copyOf(Files.readAllLines(stringsPath, StandardCharsets.ISO_8859_1));
 
         ByteBuffer stationsBuffer = mapFile(stationsPath);
         ByteBuffer stationAliasesBuffer = mapFile(stationAliasesPath);

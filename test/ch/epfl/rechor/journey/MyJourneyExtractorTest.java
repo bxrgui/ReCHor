@@ -21,31 +21,40 @@ import static org.junit.jupiter.api.Assertions.*;
 public class MyJourneyExtractorTest {
     
     public static Profile readProfile(TimeTable timeTable, LocalDate date, int arrStationId) throws IOException {
-    Path path = Path.of("profile_" + date + "_" + arrStationId + ".txt");
-    try (BufferedReader r = Files.newBufferedReader(path)) {
-        Profile.Builder profileB = new Profile.Builder(timeTable, date, arrStationId);
-        int stationId = -1;
-        String line;
-        while ((line = r.readLine()) != null) {
-            stationId += 1;
-            if (line.isEmpty()) continue;
-                ParetoFront.Builder frontB = new ParetoFront.Builder();
-            for (String t : line.split(","))
-                frontB.add(Long.parseLong(t, 16));
-                profileB.setForStation(stationId, frontB);
+        Path path = Path.of("C:\\Users\\elgug\\rechor_skeleton\\timetable\\" + "profile_" + date + "_" + arrStationId + ".txt");
+        System.out.println(path);
+        try (BufferedReader r = Files.newBufferedReader(path)) {
+            Profile.Builder profileB = new Profile.Builder(timeTable, date, arrStationId);
+            int stationId = -1;
+            String line;
+            while ((line = r.readLine()) != null) {
+                stationId += 1;
+                if (line.isEmpty()) continue;
+                    ParetoFront.Builder frontB = new ParetoFront.Builder();
+                for (String t : line.split(","))
+                    frontB.add(Long.parseLong(t, 16));
+                    profileB.setForStation(stationId, frontB);
+            }
+            return profileB.build();
         }
-        return profileB.build();
     }
-}
 
     @Test
     void test() {
-        TimeTable t = FileTimeTable.in(Path.of("timetable"));
-        LocalDate date = LocalDate.of(2025, Month.MARCH, 18);
-        Profile p = readProfile(t, date, 11486);
-        List<Journey> js = JourneyExtractor.journeys(p, 7872);
-        String j = JourneyIcalConverter.toIcalendar(js.get(32));
-        System.out.println(j);
+        try {
+            TimeTable t = FileTimeTable.in(Path.of("timetable"));
+            LocalDate date = LocalDate.of(2025, Month.MARCH, 18);
+            Profile p = readProfile(t, date, 11486);
+            
+            List<Journey> js = JourneyExtractor.journeys(p, 7872);
+            //String j = JourneyIcalConverter.toIcalendar(js.get(32));
+            //System.out.println(j);
+        } catch (Exception e) {
+            //e.printStackTrace();  
+            fail(e.getMessage());
+            
+        }
+        
     }
 
     @Test
