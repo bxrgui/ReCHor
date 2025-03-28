@@ -136,7 +136,7 @@ public final class BufferedTransfers implements Transfers {
             }
         }
         // si on trouve aucun element on lance alors l'exception
-        throw new NoSuchElementException("womp womp pas de transfer pour toi + ratio");
+        throw new NoSuchElementException("aucun transfer trouvé");
     }
 
 }
