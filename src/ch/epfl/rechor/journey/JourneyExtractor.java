@@ -11,6 +11,7 @@ import ch.epfl.rechor.timetable.TimeTable;
 import ch.epfl.rechor.timetable.Transfers;
 import ch.epfl.rechor.timetable.Trips;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -50,7 +51,7 @@ public class JourneyExtractor {
         // parcourir tout les tuples du profile de la gare d'arrivée pour faire les différents iténéraires
         pf.forEach((long criteria) -> {
             if (a[0] == 0){
-                return;
+                //return;
             }
             a[0]--;
             ArrayList<Leg> legs = new ArrayList<>();
@@ -68,19 +69,47 @@ public class JourneyExtractor {
             int intermediateStopsCount  = PackedRange.length(payload);
 
             // la première liaison : 15h55 Ecublens VD, EPFL -> 15h56 Ecublens VD, Bassenges
-            int depStopId = profile.connections().depStopId(connectionId); // par exemple Ecublens VD, EPFL
-            int depMins = profile.connections().depMins(connectionId); // par exemple 15h55
-            int arrStopId = profile.connections().arrStopId(connectionId); // par exemple Ecublens VD, Bassenges
-            int arrMins = profile.connections().arrMins(connectionId); // par exemple 15h56 
+            int depStopId = connections.depStopId(connectionId); // par exemple Ecublens VD, EPFL
+            int depMins = connections.depMins(connectionId); // par exemple 15h55
+            int arrStopId = connections.arrStopId(connectionId); // par exemple Ecublens VD, Bassenges
+            int arrMins = connections.arrMins(connectionId); // par exemple 15h56 
 
-            int tripId = profile.connections().tripId(connectionId); // id de la course 
-            int tripPos = profile.connections().tripPos(connectionId); // position dans la course
+            int tripId = connections.tripId(connectionId); // id de la course 
+            int tripPos = connections.tripPos(connectionId); // position dans la course
 
             System.out.println("    ---depuis  : " + stations.name(depStationId));
             System.out.println("    ---pour arriver a " + stations.name(arrStationId));
 
             System.out.println("Premiere connection a " + stations.name(EstStationOuPlatform(arrStopId, timeTable)));
-            //TOOD: PIED INTITAL
+            
+
+            /* TRAJET A PIED INITIAL */
+            if (EstStationOuPlatform(depStationId, timeTable) != EstStationOuPlatform(depStopId, timeTable)){
+                int id1 = EstStationOuPlatform(depStationId, timeTable); 
+                int id2 = EstStationOuPlatform(depStopId, timeTable);
+
+                String arrStationName = stations.name(id1);
+                String arrQuaiName = NomDeQuaiOuStation(depStationId, timeTable); 
+                double longitude = stations.longitude(id1);
+                double latitude = stations.latitude(id1);
+                Stop FootDepStop = new Stop(arrStationName, arrQuaiName, longitude, latitude);
+
+                String depStationName = stations.name(id2);
+                String depQuaiName = NomDeQuaiOuStation(depStopId, timeTable); 
+                longitude = stations.longitude(id2);
+                latitude = stations.latitude(id2);
+                Stop FootArrStop = new Stop(depStationName, depQuaiName, longitude, latitude);
+                 
+                int walkingMinutes = transfers.minutesBetween(id1, id2); // Durée à pied
+                LocalDateTime footDepTime = profile.date().atStartOfDay().plusMinutes(depTime);
+                LocalDateTime footArrTime = footDepTime.plusMinutes(walkingMinutes);
+
+                Leg PIED = new Leg.Foot(FootDepStop, footDepTime, FootArrStop, footArrTime);
+                legs.add(PIED);
+
+                System.out.println("= trajet a pied de " + stations.name(id1) + " a " + stations.name(id2) + " en " + walkingMinutes + " minutes ");
+            } 
+
 
             /*
              * on itère pour skip le nombre de fois qu'il y a d'arrêts intermédiaires (dans l'exemple ca serai 4 fois)
@@ -90,7 +119,7 @@ public class JourneyExtractor {
             System.out.println("en nombre " + intermediateStopsCount);
             for (int i = 0; i < intermediateStopsCount; i++) {  
                 // Passer à la liaison suivante
-                connectionId = profile.connections().nextConnectionId(connectionId);
+                connectionId = connections.nextConnectionId(connectionId);
 
                 // Obtenir les informations sur la liaison depuis l'interface Connections
                 int _depMins = connections.depMins(connectionId);
@@ -115,7 +144,7 @@ public class JourneyExtractor {
                 LocalDateTime LocalDepTime = profile.date().atStartOfDay().plusMinutes(_depMins);
                 LocalDateTime LocalArrTime = profile.date().atStartOfDay().plusMinutes(arrMins);
 
-                intermediateStops.add(new IntermediateStop(arrStop, LocalDepTime, LocalArrTime)); //TODO voir si le fait que j'ai inversé les deux soit grave
+                intermediateStops.add(new IntermediateStop(arrStop, LocalDepTime, LocalArrTime)); 
             }
 
 
@@ -150,6 +179,7 @@ public class JourneyExtractor {
             String route = routes.name(4);  //TODO A VOIR PLUS TARD
             
             Leg transport = new Leg.Transport(depStop, LocalDepTime, arrStop, LocalArrTime, intermediateStops, vehicle, route, destination);
+            System.out.println("trajet de " + LocalDepTime.format(DateTimeFormatter.ofPattern("HH:mm")) + " a " + LocalArrTime.format(DateTimeFormatter.ofPattern("HH:mm")));
             legs.add(transport);
 
 
@@ -163,7 +193,7 @@ public class JourneyExtractor {
                 intermediateStops.clear();
 
                 // on garde en mémoire les informations de la gare à laquelle on est arrivée pour le départ du trajet à pied
-                Stop FootDepStop = arrStop; 
+                Stop FootDepStop = new Stop(StationName, QuaiName, longitude, latitude); 
                 int FootDepId = arrStopId; 
                 LocalDateTime footDepTime = LocalArrTime;
                 
@@ -187,19 +217,25 @@ public class JourneyExtractor {
                 int Next_IntermediateStopsCount  = PackedRange.length(Next_Payload);
 
                 
-                int Next_depStopId = profile.connections().depStopId(Next_ConnectionId); 
-                int Next_depMins = profile.connections().depMins(Next_ConnectionId); 
-                int Next_arrStopId = profile.connections().arrStopId(Next_ConnectionId); 
-                int Next_arrMins = profile.connections().arrMins(Next_ConnectionId);  
+                int Next_depStopId = connections.depStopId(Next_ConnectionId); 
+                int Next_depMins = connections.depMins(Next_ConnectionId); 
+                int Next_arrStopId = connections.arrStopId(Next_ConnectionId); 
+                int Next_arrMins = connections.arrMins(Next_ConnectionId);  
 
-                int Next_tripId = profile.connections().tripId(Next_ConnectionId); 
-                int Next_tripPos = profile.connections().tripPos(connectionId); 
+                int Next_tripId = connections.tripId(Next_ConnectionId); 
+                int Next_tripPos = connections.tripPos(connectionId); 
 
-                Stop FootArrStop = depStop; // la gare d'arrivé du trjaet à pied est celle à laquelle on va partir donc par exemple Lausanne
+                // creation du stop d'arrivé du trajet à pied
+                StationName = stations.name(EstStationOuPlatform(Next_depStopId, timeTable));
+                QuaiName = NomDeQuaiOuStation(Next_depStopId, timeTable);
+                longitude  = stations.longitude(EstStationOuPlatform(Next_depStopId, timeTable)); 
+                latitude = stations.latitude(EstStationOuPlatform(Next_depStopId, timeTable));      
+
+                Stop FootArrStop = new Stop(StationName, QuaiName, longitude, latitude);
                 int FootArrId = Next_depStopId; // idem mais pour l'id
 
 
-                /* Initier une étape à pied juste avant pour alterné trajet à pied et en Transport */ 
+                /* Initier une étape à pied  */ 
                 int id1 = EstStationOuPlatform(FootDepId, timeTable); 
                 int id2 = EstStationOuPlatform(FootArrId, timeTable); 
                 int walkingMinutes = transfers.minutesBetween(id1, id2); // Durée à pied
@@ -208,6 +244,8 @@ public class JourneyExtractor {
                 Leg PIED = new Leg.Foot(FootDepStop, footDepTime, FootArrStop, footArrTime);
                 legs.add(PIED);
 
+                System.out.println("= trajet a pied de " + stations.name(id1) + " a " + stations.name(id2) + " en " + walkingMinutes + " minutes ");
+                /*---------------------------*/
 
 
                 System.out.println("    ---depuis  : " + stations.name(stationId));
@@ -219,7 +257,7 @@ public class JourneyExtractor {
 
                 System.out.println("en nombre " + Next_IntermediateStopsCount);
                 for (int i = 0; i < Next_IntermediateStopsCount; i++){
-                    Next_ConnectionId = profile.connections().nextConnectionId(Next_ConnectionId);
+                    Next_ConnectionId = connections.nextConnectionId(Next_ConnectionId);
 
                     arrStopId = connections.arrStopId(Next_ConnectionId);
 
@@ -258,7 +296,7 @@ public class JourneyExtractor {
                 latitude = stations.latitude(dep_id);      
 
                 depStop = new Stop(StationName, QuaiName, longitude, latitude);
-                LocalDepTime = profile.date().atStartOfDay().plusMinutes(depMins);
+                LocalDepTime = profile.date().atStartOfDay().plusMinutes(Next_depMins);
                 System.out.println("on pare de la station " + StationName + " du quai " + QuaiName);
 
                 // Arret d'arrivée
@@ -269,7 +307,7 @@ public class JourneyExtractor {
                 latitude = stations.latitude(arr_id); 
 
                 arrStop = new Stop(StationName, QuaiName, longitude, latitude);
-                LocalArrTime = profile.date().atStartOfDay().plusMinutes(arrMins);
+                LocalArrTime = profile.date().atStartOfDay().plusMinutes(Next_depMins);
                 System.out.println("on arrive a la station " + StationName + " du quai " + QuaiName);
 
                 // information sur la route ou le vehicule
@@ -280,9 +318,38 @@ public class JourneyExtractor {
 
                 // ajouter à legs la nouvel étape Renens VD à 16h08 -> à Lausanne à 16h14.
                 transport = new Leg.Transport(depStop, LocalDepTime, arrStop, LocalArrTime, intermediateStops, vehicle, route, destination);
+                System.out.println("trajet de " + LocalDepTime.format(DateTimeFormatter.ofPattern("HH:mm")) + " a " + LocalArrTime.format(DateTimeFormatter.ofPattern("HH:mm")));
                 legs.add(transport); 
                 System.out.println("fin de ce changement");
             }
+
+            /* TRAJET A PIED FINAL TODO A FAIRE */
+            if (EstStationOuPlatform(arrStopId, timeTable) != EstStationOuPlatform(arrStationId, timeTable)){
+                System.out.println("trajet a pied final requis");
+                int id1 = EstStationOuPlatform(arrStopId, timeTable); 
+                int id2 = EstStationOuPlatform(arrStationId, timeTable);
+
+                String arrStationName = stations.name(id1);
+                String arrQuaiName = NomDeQuaiOuStation(arrStopId, timeTable); 
+                longitude = stations.longitude(id1);
+                latitude = stations.latitude(id1);
+                Stop FootDepStop = new Stop(arrStationName, arrQuaiName, longitude, latitude);
+
+                String depStationName = stations.name(id2);
+                String depQuaiName = NomDeQuaiOuStation(arrStationId, timeTable); 
+                longitude = stations.longitude(id2);
+                latitude = stations.latitude(id2);
+                Stop FootArrStop = new Stop(depStationName, depQuaiName, longitude, latitude);
+                 
+                int walkingMinutes = transfers.minutesBetween(id1, id2); // Durée à pied
+                LocalDateTime footDepTime = profile.date().atStartOfDay().plusMinutes(depTime);
+                LocalDateTime footArrTime = footDepTime.plusMinutes(walkingMinutes);
+
+                Leg PIED = new Leg.Foot(FootDepStop, footDepTime, FootArrStop, footArrTime);
+                legs.add(PIED);
+
+                System.out.println("= trajet a pied de " + stations.name(id1) + " a " + stations.name(id2) + " en " + walkingMinutes + " minutes ");
+            } 
             
             System.out.println("");
             System.out.println("création de Journey...");
