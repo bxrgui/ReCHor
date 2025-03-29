@@ -5,13 +5,15 @@ import java.nio.ByteBuffer;
 import java.util.List;
 
 /**
- * Permettant d'accéder à une table de voies ou quais représentée de manière d'une table aplatie.
+ * Permet d'accéder à une table de voies ou quais représentée de manière aplatie.
  *
  * @author Eliot Gugler
  */
 public final class BufferedPlatforms implements Platforms {
+
     private final List<String> stringTable;
     private final StructuredBuffer structuredBuffer;
+
     private final int NAME_ID = 0;
     private final int STATION_ID = 1;
 
@@ -29,6 +31,7 @@ public final class BufferedPlatforms implements Platforms {
         this.structuredBuffer = new StructuredBuffer(structure, buffer);
     }
 
+
     /**
      * Retourne le nom de la voie ou du quai associé à l'identifiant donné.
      *
@@ -38,13 +41,14 @@ public final class BufferedPlatforms implements Platforms {
      */
     @Override
     public String name(int id) {
-        if (id < 0 || id >= size()){
+        if (id < 0 || id >= size()) {
             throw new IndexOutOfBoundsException();
         }
-        // on cherche l'id corespondant dans le structure et on donne ca corespondance dans la stringTable
+        // Recherche l'ID correspondant dans la structure et retourne sa correspondance dans la stringTable
         int target = structuredBuffer.getU16(NAME_ID, id);
         return stringTable.get(target);
     }
+
 
     /**
      * Retourne l'identifiant de la station associée à l'identifiant donné.
@@ -55,12 +59,13 @@ public final class BufferedPlatforms implements Platforms {
      */
     @Override
     public int stationId(int id) {
-        if (id < 0 || id >= size()){
+        if (id < 0 || id >= size()) {
             throw new IndexOutOfBoundsException();
         }
-        // on cherche l'id corespondant dans la structure
+        // Recherche l'ID correspondant dans la structure
         return structuredBuffer.getU16(STATION_ID, id);
     }
+
 
     /**
      * Retourne la taille de la table des données aplaties.
@@ -71,5 +76,4 @@ public final class BufferedPlatforms implements Platforms {
     public int size() {
         return structuredBuffer.size();
     }
-
 }

@@ -15,40 +15,40 @@ import java.util.Objects;
  */
 public record Journey(List<Leg> legs) {
 
-    
   /**
-     * Interface scellée et imbriqué représentant une étape d'un voyage.
-     * Les étapes peuvent être de deux types, comme en transport et à pied.
-     */
+   * Interface scellée et imbriquée représentant une étape d'un voyage.
+   * Les étapes peuvent être de deux types : en transport ou à pied.
+   */
   public sealed interface Leg { 
 
+
+  /**
+   * Enregistrement imbriqué qui représente un arrêt intermédiaire dans une étape.
+   */
+  public record IntermediateStop(Stop stop, LocalDateTime arrTime, LocalDateTime depTime) {
     /**
-    * Enregistrement imbriqué qui représente un arrêt intermédiaire dans une étape.
-    */
-    public record IntermediateStop(Stop stop, LocalDateTime arrTime, LocalDateTime depTime) {
-      /**
-      * Constructeur pour créer un arrêt intermédiaire.
-      * 
-      * @param stop l'arrêt intermédiaire (doit être non nul)
-      * @param arrTime date/heure d'arrivée à l'arrêt
-      * @param depTime date/heure de départ de l'arrêt
-      * @throws NullPointerException l'arrêt intermédiaire est null
-      * @throws IllegalArgumentException si l'heure d'arrivée est après l'heure de départ 
-      */
-      public IntermediateStop(Stop stop, LocalDateTime arrTime, LocalDateTime depTime){
-        this.stop = Objects.requireNonNull(stop);  
-        Preconditions.checkArgument(arrTime.isBefore(depTime) || arrTime.equals(depTime));
-        this.arrTime = arrTime;
-        this.depTime = depTime;
+     * Constructeur pour créer un arrêt intermédiaire.
+     * 
+     * @param stop l'arrêt intermédiaire (doit être non nul)
+     * @param arrTime date/heure d'arrivée à l'arrêt
+     * @param depTime date/heure de départ de l'arrêt
+     * @throws NullPointerException si l'arrêt intermédiaire est nul
+     * @throws IllegalArgumentException si l'heure d'arrivée est après l'heure de départ
+     */
+    public IntermediateStop(Stop stop, LocalDateTime arrTime, LocalDateTime depTime){
+      this.stop = Objects.requireNonNull(stop);  
+      Preconditions.checkArgument(arrTime.isBefore(depTime) || arrTime.equals(depTime));
+      this.arrTime = arrTime;
+      this.depTime = depTime;
       }
     }
 
+
     /**
-    * représente une étape effectuée en transport public entre deux arrêts, avec éventuellement des arrêts intermédiaires.
-    */
-    public record Transport(Stop depStop, LocalDateTime depTime, Stop arrStop, LocalDateTime arrTime, List<IntermediateStop> intermediateStops, Vehicle vehicle, String route, String destination) implements Leg{
-      
-       /**
+     * Représente une étape effectuée en transport public entre deux arrêts, avec éventuellement des arrêts intermédiaires.
+     */
+    public record Transport(Stop depStop, LocalDateTime depTime, Stop arrStop, LocalDateTime arrTime, List<IntermediateStop> intermediateStops, Vehicle vehicle, String route, String destination) implements Leg {
+      /**
        * Constructeur pour créer un trajet en transport.
        * 
        * @param depStop l'arrêt de départ (doit être non nul)
@@ -59,11 +59,11 @@ public record Journey(List<Leg> legs) {
        * @param vehicle le véhicule utilisé pour le transport (doit être non nul)
        * @param route le nom de la ligne ou du trajet (doit être non nul)
        * @param destination la destination du trajet (doit être non nul)
-       * @throws NullPointerException une entrée autre que les arrêts intermédiaires est null
+       * @throws NullPointerException si une entrée autre que les arrêts intermédiaires est nulle
        * @throws IllegalArgumentException si l'heure d'arrivée est avant l'heure de départ
        */
-      public Transport{
-        Preconditions.checkArgument(!arrTime.isBefore(depTime)); 
+      public Transport {
+        Preconditions.checkArgument(!arrTime.isBefore(depTime));
 
         depStop = Objects.requireNonNull(depStop); 
         depTime = Objects.requireNonNull(depTime);
@@ -73,12 +73,11 @@ public record Journey(List<Leg> legs) {
         route = Objects.requireNonNull(route);
         destination = Objects.requireNonNull(destination);
 
-        // exeception automatiquement relevé si null + immutable
+        // Exception automatiquement relevée si null + immutable
         intermediateStops = List.copyOf(intermediateStops);
-
       }
-
     }
+
 
     /**
      * Représente une étape à pied entre deux arrêts.
@@ -96,7 +95,6 @@ public record Journey(List<Leg> legs) {
        * @throws IllegalArgumentException si l'heure d'arrivée est avant l'heure de départ
        */
       public Foot {
-
         Preconditions.checkArgument(!arrTime.isBefore(depTime)); 
 
         depStop = Objects.requireNonNull(depStop);
@@ -124,8 +122,8 @@ public record Journey(List<Leg> legs) {
       public boolean isTransfer(){
         return depStop.name().equals(arrStop.name());
       }
-      
     }
+
 
     /**
      * Retourne l'arrêt de départ de cette étape.
@@ -134,12 +132,14 @@ public record Journey(List<Leg> legs) {
      */
     Stop depStop();
 
+
     /**
      * Retourne date/heure de départ de cette étape.
      * 
-     * @return date/heure  de départ
+     * @return date/heure de départ
      */
     LocalDateTime depTime();
+
 
      /**
      * Retourne l'arrêt d'arrivée de cette étape.
@@ -148,6 +148,7 @@ public record Journey(List<Leg> legs) {
      */
     Stop arrStop();
 
+
     /**
      * Retourne date/heure  d'arrivée de cette étape.
      * 
@@ -155,12 +156,14 @@ public record Journey(List<Leg> legs) {
      */
     LocalDateTime arrTime();
 
+
     /**
      * Retourne les arrêts intermédiaires de cette étape.
      * 
      * @return la liste des arrêts intermédiaires
      */
     List<IntermediateStop> intermediateStops();
+
 
     /**
      * Retourne la durée de cette étape.
@@ -171,6 +174,7 @@ public record Journey(List<Leg> legs) {
       return Duration.between(depTime(), arrTime());
     }
   }
+
 
   /**
    * Constructeur pour créer un voyage à partir d'une liste d'étapes.
@@ -194,9 +198,9 @@ public record Journey(List<Leg> legs) {
       Preconditions.checkArgument(legs.get(i).depStop().equals(legs.get(i-1).arrStop()));
     }
 
-    
     this.legs = List.copyOf(legs);
   }
+
 
   /**
    * Retourne l'arrêt de départ du voyage (celui de la première étape).
@@ -207,6 +211,7 @@ public record Journey(List<Leg> legs) {
     return legs.getFirst().depStop();
   }
 
+
   /**
    * Retourne l'arrêt d'arrivée du voyage (celui de la dernière étape).
    * 
@@ -215,6 +220,7 @@ public record Journey(List<Leg> legs) {
   public Stop arrStop(){ //qui retourne l'arrêt d'arrivée du voyage, c.-à-d. celui de sa dernière étape
     return legs.getLast().arrStop();
   }
+
 
   /**
    * Retourne date/heure de début du voyage (celle de la première étape).
@@ -225,6 +231,7 @@ public record Journey(List<Leg> legs) {
     return legs.getFirst().depTime();
   }
 
+  
    /**
    * Retourne date/heure de fin du voyage (celle de la dernière étape).
    * 
@@ -234,6 +241,7 @@ public record Journey(List<Leg> legs) {
     return legs.getLast().arrTime();
   }
 
+
   /**
    * Retourne la durée totale du voyage (celle séparant la date/heure de fin de celle de début).
    * 
@@ -242,5 +250,4 @@ public record Journey(List<Leg> legs) {
   public Duration duration(){ 
     return Duration.between(depTime(), arrTime());
   }
-
 }

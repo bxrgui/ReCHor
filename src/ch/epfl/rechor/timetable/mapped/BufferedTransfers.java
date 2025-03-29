@@ -6,7 +6,7 @@ import java.nio.ByteBuffer;
 import java.util.NoSuchElementException;
 
 /**
- * Implémentation de l'interface Transfers permettant d'accéder à une table de changements représentée de manière aplatie. 
+ * Implémentation de l'interface Transfers permettant d'accéder à une table de correspondances représentée de manière aplatie. 
  * 
  * @author Eliot Gugler
  */
@@ -19,23 +19,21 @@ public final class BufferedTransfers implements Transfers {
     private final static int TRANSFER_MINUTES = 2;
 
     private static final Structure TRANSFER_STRUCTURE = new Structure(
-            Structure.field(DEP_STATION_ID, Structure.FieldType.U16),
-            Structure.field(ARR_STATION_ID, Structure.FieldType.U16),
-            Structure.field(TRANSFER_MINUTES, Structure.FieldType.U8)
+        Structure.field(DEP_STATION_ID, Structure.FieldType.U16),
+        Structure.field(ARR_STATION_ID, Structure.FieldType.U16),
+        Structure.field(TRANSFER_MINUTES, Structure.FieldType.U8)
     );
 
     /**
-     * Construit une instance de BufferedTransfers en utilisant le buffer contenant les données aplaties des changements.
-     * Cette méthode construit également un tableau d'intervalles empaqueté des index des changements arrivant à une gare.
+     * Construit une instance de BufferedTransfers en utilisant le buffer contenant les données aplaties des correspondances.
+     * Cette méthode construit également un tableau d'intervalles empaquetés des index des correspondances arrivant à une gare.
      *
-     * @param buffer Le tableau d'octets contenant les données des changements aplatis
+     * @param buffer Le tableau d'octets contenant les données des correspondances aplaties
      */
     public BufferedTransfers(ByteBuffer buffer){
         this.buffer = new StructuredBuffer(TRANSFER_STRUCTURE, buffer);
 
-        /*
-         * Trouve la gare avec l'index le plus grand
-         */
+        //Trouve la gare avec l'index le plus grand
         int maxStationId = 0;  
         for (int i = 0; i < size(); i++) {
             maxStationId = Math.max(maxStationId, this.buffer.getU16(ARR_STATION_ID, i));
@@ -44,11 +42,9 @@ public final class BufferedTransfers implements Transfers {
         // Crée le tableau des plages empaquetées
         gareChange = new int[maxStationId + 1];
 
-        /*
-         * Remplit le tableau gareChange avec les intervalles empaquetés
-         */
+        // Remplit le tableau gareChange avec les intervalles empaquetés
         int start = 0;  // Index du premier changement pour une gare
-        int currentGare = (size() > 0) ? this.buffer.getU16(ARR_STATION_ID, 0) : -1; //TODO: a voir si nécessaire
+        int currentGare = (size() > 0) ? this.buffer.getU16(ARR_STATION_ID, 0) : -1; 
 
         for (int i = 0; i < size(); i++) {
             int nextGare = this.buffer.getU16(ARR_STATION_ID, i);
@@ -61,13 +57,12 @@ public final class BufferedTransfers implements Transfers {
             }
         }
 
-        // Empaqueter le dernier intervalle 
+        // Empaqueter le dernier intervalle si il n'y a pas eu d'itération
         if (currentGare != -1) {
             gareChange[currentGare] = PackedRange.pack(start, size());
         }
-
-        
     }
+
 
     /**
      * Retourne la taille de la table des données aplaties.
@@ -79,8 +74,9 @@ public final class BufferedTransfers implements Transfers {
         return buffer.size();
     }
 
+
     /**
-     * Retourne l'identifiant de la gare de départ pour un changement donné.
+     * Retourne l'identifiant de la gare de départ pour le changement spécifié par l'identifiant donné.
      *
      * @param id L'identifiant du changement
      * @return L'identifiant de la gare de départ
@@ -90,6 +86,7 @@ public final class BufferedTransfers implements Transfers {
     public int depStationId(int id) {
         return buffer.getU16(DEP_STATION_ID, id);
     }
+
 
     /**
      * Retourne la durée en minutes du changement spécifié.
@@ -103,8 +100,9 @@ public final class BufferedTransfers implements Transfers {
         return buffer.getU8(TRANSFER_MINUTES, id);
     }
 
+
     /**
-     * Retourne l'intervalle empaqueté des changements dont la gare d'arrivée est celle spécifiée par l'identifiant 
+     * Retourne l'intervalle empaqueté des changements dont la gare d'arrivée est celle spécifiée par l'identifiant
      * de la gare d'arrivée.
      *
      * @param stationId L'identifiant de la gare d'arrivée
@@ -116,6 +114,7 @@ public final class BufferedTransfers implements Transfers {
         return gareChange[stationId];
     }
 
+
     /**
      * Retourne la durée en minutes du changement entre deux gares spécifiées.
      *
@@ -123,20 +122,19 @@ public final class BufferedTransfers implements Transfers {
      * @param arrStationId L'identifiant de la gare d'arrivée
      * @return La durée en minutes du changement entre les deux gares
      * @throws NoSuchElementException Si aucun changement n'existe entre les gares spécifiées
-     * @throws IndexOutOfBoundsException Si l'identifiant de la gare est en dehors des limites     
+     * @throws IndexOutOfBoundsException Si l'identifiant de la gare est en dehors des limites
      */
     @Override
     public int minutesBetween(int depStationId, int arrStationId) {
         for (int i = 0; i < size(); i++) {
             int dep = buffer.getU16(DEP_STATION_ID, i);
             int arr = buffer.getU16(ARR_STATION_ID, i);
-            // en parcourant le tableau si on trouve la correspondance de depart et d'arrivé on return le temps entre deux
+            // En parcourant le tableau, si on trouve la correspondance de départ et d'arrivée, on retourne le temps entre les deux
             if (dep == depStationId && arr == arrStationId){
                 return buffer.getU8(TRANSFER_MINUTES, i);
             }
         }
-        // si on trouve aucun element on lance alors l'exception
-        throw new NoSuchElementException("aucun transfer trouvé");
+        // Si aucun élément n'est trouvé, on lance alors l'exception
+        throw new NoSuchElementException("Aucun transfert trouvé");
     }
-
 }
