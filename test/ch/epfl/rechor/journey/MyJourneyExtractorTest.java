@@ -51,8 +51,8 @@ public class MyJourneyExtractorTest {
 
             System.out.println("");
 
-            //String j = JourneyIcalConverter.toIcalendar(js.get(32));
-            //System.out.println(j);
+            String j = JourneyIcalConverter.toIcalendar(js.get(32));
+            System.out.println(j);
         } catch (Exception e) {
             //e.printStackTrace();  
             fail(e.getMessage());

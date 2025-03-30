@@ -262,7 +262,7 @@ public class JourneyExtractor {
                     arrStopId = connections.arrStopId(Next_ConnectionId);
 
                     int _depMins = connections.depMins(Next_ConnectionId);                
-                    arrMins = connections.arrMins(Next_ConnectionId);
+                    Next_arrMins = connections.arrMins(Next_ConnectionId); 
 
                     System.out.println("    -> arriver a " + stations.name(EstStationOuPlatform(arrStopId, timeTable)));
 
@@ -274,10 +274,12 @@ public class JourneyExtractor {
 
                     arrStop = new Stop(Next_arrStationName, Next_arrQuaiName, Next_longitude, Next_latitude);
                     LocalDateTime Next_LocalDepTime = profile.date().atStartOfDay().plusMinutes(_depMins);
-                    LocalArrTime = profile.date().atStartOfDay().plusMinutes(arrMins);
+                    LocalArrTime = profile.date().atStartOfDay().plusMinutes(Next_arrMins);
 
                     intermediateStops.add(new IntermediateStop(arrStop, Next_LocalDepTime, LocalArrTime)); 
                 }
+                 
+
 
                 if (timeTable.isPlatformId(arrStopId)){
                     System.out.println("        ----> arriver finalement  a " + stations.name(platforms.stationId(timeTable.stationId(arrStopId))) + " est une platforme");
@@ -307,7 +309,7 @@ public class JourneyExtractor {
                 latitude = stations.latitude(arr_id); 
 
                 arrStop = new Stop(StationName, QuaiName, longitude, latitude);
-                LocalArrTime = profile.date().atStartOfDay().plusMinutes(Next_depMins);
+                LocalArrTime = profile.date().atStartOfDay().plusMinutes(Next_arrMins);
                 System.out.println("on arrive a la station " + StationName + " du quai " + QuaiName);
 
                 // information sur la route ou le vehicule
