@@ -11,13 +11,13 @@ public class BufferedRoutes implements Routes {
     private final List<String> stringTable;
     private final StructuredBuffer buffer;
 
-    private final static int VEHICLE_ID = 0;
-    private final static int NAME_ID = 1;
+    private final static int VEHICLE_ID = 1;
+    private final static int NAME_ID = 0;
 
     private static final Structure ROUTE_STRUCTURE = new Structure(
-            Structure.field(0,Structure.FieldType.U8),
-            Structure.field(1,Structure.FieldType.U16)
-    );
+            Structure.field(NAME_ID,Structure.FieldType.U16),
+            Structure.field(VEHICLE_ID,Structure.FieldType.U8)
+            );
 
     /**
      * Construit une instance donnant accès aux données aplaties disponibles dans le tableau buffer, en utilisant la
@@ -37,7 +37,7 @@ public class BufferedRoutes implements Routes {
      */
     public Vehicle vehicle(int id) {
         int vehicleIndex = buffer.getU8(VEHICLE_ID,id);
-        return Vehicle.values()[vehicleIndex];
+        return Vehicle.ALL.get(vehicleIndex);
     }
 
     /**
