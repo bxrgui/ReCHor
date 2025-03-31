@@ -20,7 +20,7 @@ public final class Preconditions {
      */
     public static void checkArgument(boolean shouldBeTrue){
         if (!shouldBeTrue){
-            throw new IllegalArgumentException(" erreur provenant de la class Preconditions ");
+            throw new IllegalArgumentException("Erreur de Preconditions");
         }
     }
 }

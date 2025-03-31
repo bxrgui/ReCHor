@@ -8,13 +8,15 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * Classe utilitaire finale et non instanciable permettant de formater
- * différents types de données au format textuelle.
+ * différents types de données au format textuel.
  * 
  * @author Eliot Gugler
  */
 public final  class FormatterFr {
+
     // Constructeur privé pour empêcher l'instanciation
     private FormatterFr(){}
+
 
     /**
      * Retourne la représentation textuelle d'une durée.
@@ -27,13 +29,13 @@ public final  class FormatterFr {
         long minutes = duration.minusHours(hours).toMinutes();
         StringBuilder text = new StringBuilder();
 
+        // Evite de convertir des minutes en heure
         if (hours != 0){
             text.append(hours).append(" h ");
         }
 
         text.append(minutes).append(" min");
 
-        // fonctionne peut etre ou peut etre pas stay tuned chat
         return text.toString();
     }
 
@@ -45,9 +47,10 @@ public final  class FormatterFr {
      * @return Une chaîne de caractères représentant la date et l'heure formatées
      */
     public static String formatTime(LocalDateTime dateTime){
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("H'h'mm");  // on va dire que c'est le plus élégant comme manière de faire
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("H'h'mm"); 
         return dateTime.format(formatter);  
     }
+
 
     /**
      * Retourne la représentation textuelle de la voie ou du quai d'un arrêt donné.
@@ -57,13 +60,14 @@ public final  class FormatterFr {
      * @return Une chaîne de caractères représentant la voie ou le quai, ou une chaîne vide
      */
     public static String formatPlatformName(Stop stop){
-        if (stop.platformName() == null || stop.platformName().isEmpty()){ // return chain vide si c'est une gare ou si voie/quaie est vide
+        if (stop.platformName() == null || stop.platformName().isEmpty()){ // Retourne chaîne vide si c'est une gare ou si voie/quai est vide
             return "";
         }
 
-        // doit return voie si premier character est un chiffre ou quai si il n'est pas suivit du nom du quai/voie 
+        // Doit retourner voie si le premier caractère est un chiffre, ou quai s'il n'est pas suivi du nom du quai/voie 
         return (Character.isDigit(stop.platformName().charAt(0)) ? "voie " : "quai ") + stop.platformName();
     }
+
 
     /**
      * Retourne la représentation textuelle d'une étape à pied.
@@ -74,13 +78,14 @@ public final  class FormatterFr {
     public static String formatLeg(Journey.Leg.Foot footLeg){
         StringBuilder text = new StringBuilder();
         text
-        .append(footLeg.isTransfer() ? "changement " : "trajet à pied ")
-        .append('(')
-        .append(formatDuration(footLeg.duration()))
-        .append(')');
+            .append(footLeg.isTransfer() ? "changement " : "trajet à pied ")
+            .append('(')
+            .append(formatDuration(footLeg.duration()))
+            .append(')');
         
         return text.toString();
     }
+
 
     /**
      * Retourne la représentation textuelle d'une étape en transport.
@@ -93,45 +98,44 @@ public final  class FormatterFr {
 
         // nom de la gare de départ
         text
-        .append(formatTime(leg.depTime()))
-        .append(' ')
-        .append(leg.depStop().name());
+            .append(formatTime(leg.depTime()))
+            .append(' ')
+            .append(leg.depStop().name());
 
-        // si il y a une voie ou quai de depart
+        // s'il y a une voie ou un quai de départ
         if (!(formatPlatformName(leg.depStop()).isEmpty())){
             text
-            .append(" (")
-            .append(formatPlatformName(leg.depStop()))
-            .append(')')
-            ;
+                .append(" (")
+                .append(formatPlatformName(leg.depStop()))
+                .append(')');
         }
 
-        //flèche et nom de la gare d'arriver
+        // flèche et nom de la gare d'arrivée
         text
-        .append(" → ")
-        .append(leg.arrStop().name());
+            .append(" → ")
+            .append(leg.arrStop().name());
 
-        // si il y a une voie ou quai d'arriver
+        // s'il y a une voie ou un quai d'arrivée
         if (!(formatPlatformName(leg.arrStop()).isEmpty())){
             text
-            .append(" (arr. ")
-            .append(formatTime(leg.arrTime()))
-            .append(' ')
-            .append(formatPlatformName(leg.arrStop()))
-            .append(')')
-            ;
+                .append(" (arr. ")
+                .append(formatTime(leg.arrTime()))
+                .append(' ')
+                .append(formatPlatformName(leg.arrStop()))
+                .append(')');
         }
 
-        // sinon just l'heure d'arriver 
+        // sinon juste l'heure d'arrivée
         else{
             text
-            .append(" (arr. ")
-            .append(formatTime(leg.arrTime()))
-            .append(')');
+                .append(" (arr. ")
+                .append(formatTime(leg.arrTime()))
+                .append(')');
         }
 
         return text.toString();
     }
+
 
     /**
      * Retourne la représentation textuelle d'une étape en transport.
@@ -143,9 +147,9 @@ public final  class FormatterFr {
         StringBuilder text = new StringBuilder();
 
         text
-        .append(transportLeg.route())
-        .append(" Direction ")
-        .append(transportLeg.destination());
+            .append(transportLeg.route())
+            .append(" Direction ")
+            .append(transportLeg.destination());
 
         return text.toString();
     }

@@ -23,12 +23,12 @@ public class StructuredBuffer {
      * @throws IllegalArgumentException Si la taille du tableau buffer n'est pas un multiple de la taille totale de la structure
      */
     public StructuredBuffer(Structure structure, ByteBuffer buffer){
-        // on s'assure que le nombre d'octets du tableau buffer est un multiple de la taille totale de la structure
-        // buffer doit étre un multiple car (je crois) va servir à stocker les donné présente dans structure
-        Preconditions.checkArgument(buffer.capacity() % structure.totalSize()   == 0);
+        // On s'assure que le nombre d'octets du tableau buffer est un multiple de la taille totale de la structure
+        Preconditions.checkArgument(buffer.capacity() % structure.totalSize() == 0);
         this.structure = structure;
         this.buffer = buffer;
     }
+
 
     /**
      * Retourne le nombre d'éléments contenus dans le tableau structuré.
@@ -36,8 +36,8 @@ public class StructuredBuffer {
      * @return Le nombre d'éléments dans le tableau structuré
      */
     public int size(){
-        // on divise la taille du tableau par le nombre d'élement
-        return  buffer.capacity() / structure.totalSize();
+        // On divise la taille du tableau par le nombre d'éléments
+        return buffer.capacity() / structure.totalSize();
     }
 
 
@@ -50,10 +50,11 @@ public class StructuredBuffer {
      * @throws IndexOutOfBoundsException Si l'un des indices est invalide
      */
     public int getU8(int fieldIndex, int elementIndex){
-        // utilisation de la méthode de structure et on convertie en unsigned
+        // Utilisation de la méthode de structure et convertion en unsigned
         int target = structure.offset(fieldIndex, elementIndex);
         return Byte.toUnsignedInt(buffer.get(target));   
     }
+
 
     /**
      * Retourne la valeur d'un champ de type U16 d'une longueur de deux octets pour un élément donné du tableau structuré.
@@ -64,10 +65,11 @@ public class StructuredBuffer {
      * @throws IndexOutOfBoundsException Si l'un des indices est invalide
      */
     public int getU16(int fieldIndex, int elementIndex){
-        // utilisation de la méthode de structure et on convertie en unsigned
+        // Utilisation de la méthode de structure et convertion en unsigned
         int target = structure.offset(fieldIndex, elementIndex);
         return Short.toUnsignedInt(buffer.getShort(target));
     }
+
 
     /**
      * Retourne la valeur d'un champ de type S32 d'une longueur de quatre octets pour un élément donné du tableau structuré.
@@ -78,7 +80,7 @@ public class StructuredBuffer {
      * @throws IndexOutOfBoundsException Si l'un des indices est invalide
      */
     public int getS32(int fieldIndex, int elementIndex){
-        // utilisation de la méthode de structure
+        // Utilisation de la méthode de structure
         int target = structure.offset(fieldIndex, elementIndex);
         return buffer.getInt(target);
     }

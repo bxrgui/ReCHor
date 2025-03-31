@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Implémentation de l'interface StationAliases permettant d'accéder à une table de noms alternatifs de gares représentée de manière aplatie.
  * Cette classe permet d'utiliser une table de chaînes pour interpréter les données aplaties stockées dans 
- * un tableau d'octets, et implemente les méthodes abstraites de StationAliases.
+ * un tableau d'octets, et implémente les méthodes abstraites de StationAliases.
  *
  * @author Eliot Gugler
  */
@@ -21,13 +21,13 @@ public final class BufferedStationAliases implements StationAliases {
 
     // Définition de la structure (deux champs de type U16)
     private static final Structure ALIAS_STRUCTURE = new Structure(
-            Structure.field(0, Structure.FieldType.U16),
-            Structure.field(1, Structure.FieldType.U16)
+        Structure.field(0, Structure.FieldType.U16),
+        Structure.field(1, Structure.FieldType.U16)
     );
 
 
     /**
-     * Construit une instance de BufferedStationAliases en utilisant la table table de noms alternatifs et le buffer de données aplaties.
+     * Construit une instance de BufferedStationAliases en utilisant la table de noms alternatifs et le buffer de données aplaties.
      *
      * @param stringTable La table des chaînes, utilisée pour déterminer les noms des gares et alias
      * @param buffer Le tableau d'octets contenant les données aplaties
@@ -39,20 +39,20 @@ public final class BufferedStationAliases implements StationAliases {
 
 
     /**
-     * Retourne le nom alternatifs d'une gares.
+     * Retourne le nom alternatif d'une gare.
      *
-     * @param id L'identifiant de la gares.
-     * @return Le nom alternatifs de la gares.
+     * @param id L'identifiant de la gare.
+     * @return Le nom alternatif de la gare.
      * @throws IndexOutOfBoundsException Si l'identifiant est en dehors des limites de la table
      */
     @Override
     public String alias(int id) {
-        int nameIndex = buffer.getU16(ALIAS_ID,id);
+        int nameIndex = buffer.getU16(ALIAS_ID, id);
         return stringTable.get(nameIndex);
     }
 
 
-    /**
+   /**
      * Retourne le nom de la station associé à l'identifiant donné.
      *
      * @param id L'identifiant de la station
@@ -61,7 +61,7 @@ public final class BufferedStationAliases implements StationAliases {
      */
     @Override
     public String stationName(int id) {
-        int nameIndex = buffer.getU16(ALIAS_NAME_ID,id);
+        int nameIndex = buffer.getU16(ALIAS_NAME_ID, id);
         return stringTable.get(nameIndex);
     }
 

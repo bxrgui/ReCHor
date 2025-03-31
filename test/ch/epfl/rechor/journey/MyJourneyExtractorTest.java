@@ -9,6 +9,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Time;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.Month;
@@ -47,8 +48,11 @@ public class MyJourneyExtractorTest {
             Profile p = readProfile(t, date, 11486);
             
             List<Journey> js = JourneyExtractor.journeys(p, 7872);
-            //String j = JourneyIcalConverter.toIcalendar(js.get(32));
-            //System.out.println(j);
+
+            System.out.println("");
+
+            String j = JourneyIcalConverter.toIcalendar(js.get(32));
+            System.out.println(j);
         } catch (Exception e) {
             //e.printStackTrace();  
             fail(e.getMessage());

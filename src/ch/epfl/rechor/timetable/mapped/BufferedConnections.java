@@ -6,7 +6,7 @@ import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 
 /**
- * Implémentation de l'interface Connections permettant d'accéder à une table de liaisons et de liaisons suivantes représentée de manière aplatie.
+ * Implémentation de l'interface Connections permettant d'accéder à une table de liaisons et aux liaisons suivantes représentées de manière aplatie.
  *
  * @author Eliot Gugler
  */
@@ -21,13 +21,14 @@ public final class BufferedConnections implements Connections {
     private final static int TRIP_POS_ID = 4;
 
     private static final Structure CONNECTION_STRUCTURE = new Structure(
-            Structure.field(DEP_STOP_ID, Structure.FieldType.U16),
-            Structure.field(DEP_MINUTES, Structure.FieldType.U16),
-            Structure.field(ARR_STOP_ID, Structure.FieldType.U16),
-            Structure.field(ARR_MINUTES, Structure.FieldType.U16),
-            Structure.field(TRIP_POS_ID, Structure.FieldType.S32)
+        Structure.field(DEP_STOP_ID, Structure.FieldType.U16),
+        Structure.field(DEP_MINUTES, Structure.FieldType.U16),
+        Structure.field(ARR_STOP_ID, Structure.FieldType.U16),
+        Structure.field(ARR_MINUTES, Structure.FieldType.U16),
+        Structure.field(TRIP_POS_ID, Structure.FieldType.S32)
     );
 
+    
     /**
      * Construit une instance de BufferedConnections en utilisant deux buffers pour les liaisons et les liaisons suivantes.
      *
@@ -39,6 +40,7 @@ public final class BufferedConnections implements Connections {
         this.succBuffer = succBuffer.asIntBuffer();
     }
 
+
     /**
      * Retourne la taille de la table des données aplaties.
      *
@@ -46,8 +48,9 @@ public final class BufferedConnections implements Connections {
      */
     @Override
     public int size() {
-        return  buffer.size();
+        return buffer.size();
     }
+
 
     /**
      * Retourne l'identifiant de l'arrêt de départ pour la liaison spécifiée avec l'identifiant donné.
@@ -61,11 +64,12 @@ public final class BufferedConnections implements Connections {
         return buffer.getU16(DEP_STOP_ID, id);
     }
 
+
     /**
-     * Retourne l'heure en minute de départ pour la liaison spécifiée avec l'identifiant donné.
+     * Retourne l'heure en minutes de départ pour la liaison spécifiée avec l'identifiant donné.
      *
      * @param id L'identifiant de la liaison
-     * @return L'heure en minute du départ
+     * @return L'heure en minutes du départ
      * @throws IndexOutOfBoundsException Si l'identifiant est en dehors des limites de la table
      */
     @Override
@@ -73,8 +77,9 @@ public final class BufferedConnections implements Connections {
         return buffer.getU16(DEP_MINUTES, id);
     }
 
+
     /**
-     * Retourne l'identifiant de l'arrêt d'arrivée pour la liaison spécifiée avec l'identifiant donné.
+     * Retourne l'identifiant de l'arrêt d'arrivée pour la liaison spécifiée par l'identifiant donné.
      *
      * @param id L'identifiant de la liaison
      * @return L'identifiant de l'arrêt d'arrivée
@@ -85,17 +90,19 @@ public final class BufferedConnections implements Connections {
         return buffer.getU16(ARR_STOP_ID, id);
     }
 
+
     /**
-     * Retourne l'heure en minute d'arrivé pour la liaison spécifiée avec l'identifiant donné.
+     * Retourne l'heure en minutes d'arrivée pour la liaison spécifiée par l'identifiant donné.
      *
      * @param id L'identifiant de la liaison
-     * @return L'heure en minute de l'arrivé
+     * @return L'heure en minutes de l'arrivée
      * @throws IndexOutOfBoundsException Si l'identifiant est en dehors des limites de la table
      */
     @Override
     public int arrMins(int id) {
         return buffer.getU16(ARR_MINUTES, id);
     }
+
 
     /**
      * Retourne l'identifiant du trajet associé à la liaison avec l'identifiant donné.
@@ -110,6 +117,7 @@ public final class BufferedConnections implements Connections {
         return PackedRange.startInclusive(target);
     }
 
+
     /**
      * Retourne l'identifiant de la course du trajet associé à la liaison avec l'identifiant donné.
      *
@@ -122,6 +130,7 @@ public final class BufferedConnections implements Connections {
         int target = buffer.getS32(TRIP_POS_ID, id);
         return PackedRange.length(target);
     }
+
 
     /**
      * Retourne l'identifiant de la liaison suivante pour la liaison avec l'identifiant donné.
