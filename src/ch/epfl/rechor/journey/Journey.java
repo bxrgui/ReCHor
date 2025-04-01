@@ -37,7 +37,7 @@ public record Journey(List<Leg> legs) {
      */
     public IntermediateStop(Stop stop, LocalDateTime arrTime, LocalDateTime depTime){
       this.stop = Objects.requireNonNull(stop);  
-      Preconditions.checkArgument(arrTime.isBefore(depTime) || arrTime.equals(depTime));
+      Preconditions.checkArgument(arrTime.isBefore(depTime) || arrTime.equals(depTime), "intermediate stop de depart pas apres arriver");
       this.arrTime = arrTime;
       this.depTime = depTime;
       }
@@ -63,7 +63,7 @@ public record Journey(List<Leg> legs) {
        * @throws IllegalArgumentException si l'heure d'arrivée est avant l'heure de départ
        */
       public Transport {
-        Preconditions.checkArgument(!arrTime.isBefore(depTime));
+        Preconditions.checkArgument(!arrTime.isBefore(depTime), "transport arriver pas avant depart");
 
         depStop = Objects.requireNonNull(depStop); 
         depTime = Objects.requireNonNull(depTime);
@@ -95,7 +95,7 @@ public record Journey(List<Leg> legs) {
        * @throws IllegalArgumentException si l'heure d'arrivée est avant l'heure de départ
        */
       public Foot {
-        Preconditions.checkArgument(!arrTime.isBefore(depTime)); 
+        Preconditions.checkArgument(!arrTime.isBefore(depTime), "tant d'arriver pas avant départ"); 
 
         depStop = Objects.requireNonNull(depStop);
         depTime = Objects.requireNonNull(depTime);
@@ -185,17 +185,17 @@ public record Journey(List<Leg> legs) {
   public Journey(List<Leg> legs) {
 
     // n'est pas vide
-    Preconditions.checkArgument(!legs.isEmpty());
+    Preconditions.checkArgument(!legs.isEmpty(), "leg doit pas étre vide");
 
     // les étapes à pied alternent avec celles en transport.
     for (int i = 0; i < legs.size()-1; i++) {
-      Preconditions.checkArgument(legs.get(i).getClass() != legs.get(i+1).getClass()); 
+      Preconditions.checkArgument(legs.get(i).getClass() != legs.get(i+1).getClass(), "leg doit alterner"); 
     }
 
     // pour toutes les étapes sauf la première, l'instant de départ ne précède pas celui d'arrivée de la précédente.
     for (int i = 1; i < legs.size(); i++) {
-      Preconditions.checkArgument(!(legs.get(i).depTime().isBefore(legs.get(i-1).arrTime()))); 
-      Preconditions.checkArgument(legs.get(i).depStop().equals(legs.get(i-1).arrStop()));
+      Preconditions.checkArgument(!(legs.get(i).depTime().isBefore(legs.get(i-1).arrTime())), "leg preced pas la suivante"); 
+      Preconditions.checkArgument(legs.get(i).depStop().equals(legs.get(i-1).arrStop()), " leg precedane pas la suviante");
     }
 
     this.legs = List.copyOf(legs);

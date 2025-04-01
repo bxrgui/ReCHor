@@ -66,6 +66,7 @@ public class JourneyExtractor {
 
             // information pour la liaison notament la prochainne liaison (id de Ecublens VD, Bassenges) et le nombre d'arrets intermediaires (4 dans l'exemple)
             int connectionId  = PackedRange.startInclusive(payload);
+            int Next_ConnectionId = connectionId;
             int intermediateStopsCount  = PackedRange.length(payload);
 
             // la première liaison : 15h55 Ecublens VD, EPFL -> 15h56 Ecublens VD, Bassenges
@@ -119,13 +120,15 @@ public class JourneyExtractor {
             System.out.println("en nombre " + intermediateStopsCount);
             for (int i = 0; i < intermediateStopsCount; i++) {  
                 // Passer à la liaison suivante
+                arrMins = connections.arrMins(connectionId);
                 connectionId = connections.nextConnectionId(connectionId);
 
                 // Obtenir les informations sur la liaison depuis l'interface Connections
                 int _depMins = connections.depMins(connectionId);
                 
                 arrStopId = connections.arrStopId(connectionId);
-                arrMins = connections.arrMins(connectionId);
+                int stopId = connections.depStopId(connectionId);
+                
 
                 if (timeTable.isPlatformId(arrStopId)){
                     System.out.println("    -> arriver a " + stations.name(platforms.stationId(timeTable.stationId(arrStopId))) + " est une platforme");
@@ -134,7 +137,7 @@ public class JourneyExtractor {
                     System.out.println( "    -> arriver a " + stations.name(timeTable.stationId(arrStopId)) + " est une station");
                 }
 
-                int Id = EstStationOuPlatform(arrStopId, timeTable);
+                int Id = EstStationOuPlatform(stopId, timeTable);
                 String arrStationName = stations.name(Id);
                 String arrQuaiName = NomDeQuaiOuStation(arrStopId, timeTable); 
                 double longitude = stations.longitude(Id);
@@ -144,9 +147,12 @@ public class JourneyExtractor {
                 LocalDateTime LocalDepTime = profile.date().atStartOfDay().plusMinutes(_depMins);
                 LocalDateTime LocalArrTime = profile.date().atStartOfDay().plusMinutes(arrMins);
 
-                intermediateStops.add(new IntermediateStop(arrStop, LocalDepTime, LocalArrTime)); 
-            }
+                intermediateStops.add(new IntermediateStop(arrStop, LocalArrTime, LocalDepTime)); 
 
+                System.out.println(LocalDepTime);
+                System.out.println(LocalArrTime);
+            }
+            arrMins = connections.arrMins(connectionId);
 
 
             // Permet d'ajouter un itinériare de type transport 
@@ -175,8 +181,9 @@ public class JourneyExtractor {
             // information sur la route ou le vehicule
             int routeId = trips.routeId(tripId);
             String destination = trips.destination(tripId);
-            Vehicle vehicle = routes.vehicle(4); //TODO A VOIR PLUS TARD
-            String route = routes.name(4);  //TODO A VOIR PLUS TARD
+            Vehicle vehicle = routes.vehicle(routeId); 
+            String route = routes.name(routeId); 
+            
             
             Leg transport = new Leg.Transport(depStop, LocalDepTime, arrStop, LocalArrTime, intermediateStops, vehicle, route, destination);
             System.out.println("trajet de " + LocalDepTime.format(DateTimeFormatter.ofPattern("HH:mm")) + " a " + LocalArrTime.format(DateTimeFormatter.ofPattern("HH:mm")));
@@ -184,7 +191,7 @@ public class JourneyExtractor {
 
 
 
-
+            
             // refaire le même processus pour chaque changement en ajoutant une étape à pied entre deux
             while (change > 0){
                 System.out.println("");
@@ -213,7 +220,7 @@ public class JourneyExtractor {
                 
                 int Next_DepTime = PackedCriteria.depMins(tuple);
                 int Next_Payload = PackedCriteria.payload(tuple);
-                int Next_ConnectionId  = PackedRange.startInclusive(Next_Payload);
+                Next_ConnectionId  = PackedRange.startInclusive(Next_Payload);
                 int Next_IntermediateStopsCount  = PackedRange.length(Next_Payload);
 
                 
@@ -255,18 +262,23 @@ public class JourneyExtractor {
                 arrStopId = Next_arrStopId;
 
 
+                
                 System.out.println("en nombre " + Next_IntermediateStopsCount);
                 for (int i = 0; i < Next_IntermediateStopsCount; i++){
+
+                    Next_arrMins = connections.arrMins(Next_ConnectionId); 
+
                     Next_ConnectionId = connections.nextConnectionId(Next_ConnectionId);
 
                     arrStopId = connections.arrStopId(Next_ConnectionId);
+                    int stopId = connections.depStopId(Next_ConnectionId);
 
                     int _depMins = connections.depMins(Next_ConnectionId);                
-                    Next_arrMins = connections.arrMins(Next_ConnectionId); 
+                    
 
                     System.out.println("    -> arriver a " + stations.name(EstStationOuPlatform(arrStopId, timeTable)));
 
-                    int id = EstStationOuPlatform(arrStopId, timeTable);
+                    int id = EstStationOuPlatform(stopId, timeTable);
                     String Next_arrStationName = stations.name(id); 
                     String Next_arrQuaiName = NomDeQuaiOuStation(arrStopId, timeTable);
                     double Next_longitude = stations.longitude(id); 
@@ -276,8 +288,12 @@ public class JourneyExtractor {
                     LocalDateTime Next_LocalDepTime = profile.date().atStartOfDay().plusMinutes(_depMins);
                     LocalArrTime = profile.date().atStartOfDay().plusMinutes(Next_arrMins);
 
-                    intermediateStops.add(new IntermediateStop(arrStop, Next_LocalDepTime, LocalArrTime)); 
+                    intermediateStops.add(new IntermediateStop(arrStop, LocalArrTime, Next_LocalDepTime)); 
+                    System.out.println(LocalArrTime);
+                    System.out.println(Next_LocalDepTime);
+                    
                 }
+                Next_arrMins = connections.arrMins(Next_ConnectionId); 
                  
 
 
@@ -315,8 +331,8 @@ public class JourneyExtractor {
                 // information sur la route ou le vehicule
                 routeId = trips.routeId(Next_tripId);
                 destination = trips.destination(Next_tripId);
-                vehicle = routes.vehicle(4); //TODO A VOIR PLUS TARD
-                route = routes.name(4);  //TODO A VOIR PLUS TARD
+                vehicle = routes.vehicle(routeId); 
+                route = routes.name(routeId);  
 
                 // ajouter à legs la nouvel étape Renens VD à 16h08 -> à Lausanne à 16h14.
                 transport = new Leg.Transport(depStop, LocalDepTime, arrStop, LocalArrTime, intermediateStops, vehicle, route, destination);
@@ -344,7 +360,8 @@ public class JourneyExtractor {
                 Stop FootArrStop = new Stop(depStationName, depQuaiName, longitude, latitude);
                  
                 int walkingMinutes = transfers.minutesBetween(id1, id2); // Durée à pied
-                LocalDateTime footDepTime = profile.date().atStartOfDay().plusMinutes(depTime);
+                int Next_arrMins = connections.arrMins(Next_ConnectionId); 
+                LocalDateTime footDepTime = profile.date().atStartOfDay().plusMinutes(Next_arrMins);
                 LocalDateTime footArrTime = footDepTime.plusMinutes(walkingMinutes);
 
                 Leg PIED = new Leg.Foot(FootDepStop, footDepTime, FootArrStop, footArrTime);
