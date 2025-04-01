@@ -23,12 +23,6 @@ public final class Preconditions {
             throw new IllegalArgumentException("Erreur de Preconditions");
         }
     }
-
-    public static void checkArgument(boolean shouldBeTrue, String str){
-        if (!shouldBeTrue){
-            throw new IllegalArgumentException(str);
-        }
-    }
 }
 
 
