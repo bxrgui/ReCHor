@@ -194,7 +194,7 @@ public class PackedCriteria {
     public static long withAdditionalChange(long criteria){
         // on décale les bits pour correspondre à la fenêtre des bits de changement et on ajoute
         long bitForChange = 0b1L << 32;
-        long mask = 0x7FL << 32; // mask pour être sûr d'être sur 7 bits
+        long mask = 0x7FL << 32; 
         
         return (criteria + bitForChange) & mask;
     }
@@ -207,9 +207,7 @@ public class PackedCriteria {
      * @return un nouveau critère empaqueté avec la charge utile ajoutée
      */
     public static long withPayload(long criteria, int payload1) {
-        long mask = ~0xFFFFFFFFL; // correction du mask 
+        long mask = ~0xFFFFFFFFL; 
         return (criteria & mask) | ((long) payload1 & 0xFFFFFFFFL);
     }
-
-    
 }

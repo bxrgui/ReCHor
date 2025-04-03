@@ -1,6 +1,6 @@
 package ch.epfl.rechor.timetable.mapped;
 
-import ch.epfl.rechor.PackedRange;
+import ch.epfl.rechor.Bits32_24_8;
 import ch.epfl.rechor.timetable.Connections;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
@@ -20,6 +20,7 @@ public final class BufferedConnections implements Connections {
     private final static int ARR_MINUTES = 3;
     private final static int TRIP_POS_ID = 4;
 
+    // Définition de la structure 
     private static final Structure CONNECTION_STRUCTURE = new Structure(
         Structure.field(DEP_STOP_ID, Structure.FieldType.U16),
         Structure.field(DEP_MINUTES, Structure.FieldType.U16),
@@ -114,7 +115,7 @@ public final class BufferedConnections implements Connections {
     @Override
     public int tripId(int id) {
         int target = buffer.getS32(TRIP_POS_ID, id);
-        return PackedRange.startInclusive(target);
+        return Bits32_24_8.unpack24(target);
     }
 
 
@@ -128,7 +129,7 @@ public final class BufferedConnections implements Connections {
     @Override
     public int tripPos(int id) {
         int target = buffer.getS32(TRIP_POS_ID, id);
-        return PackedRange.length(target);
+        return Bits32_24_8.unpack8(target);
     }
 
 

@@ -50,14 +50,14 @@ public final class BufferedTransfers implements Transfers {
             int nextGare = this.buffer.getU16(ARR_STATION_ID, i);
 
             if (nextGare != currentGare) {
-                // Empaqueter l'intervalle des changements pour la gare courante
+                // Empaquete l'intervalle des changements pour la gare actuelle
                 gareChange[currentGare] = PackedRange.pack(start, i);
                 start = i; 
                 currentGare = nextGare;
             }
         }
 
-        // Empaqueter le dernier intervalle si il n'y a pas eu d'itération
+        // Empaquete l'intervalle au cas où il n'y a pas eu d'itération
         if (currentGare != -1) {
             gareChange[currentGare] = PackedRange.pack(start, size());
         }

@@ -26,11 +26,11 @@ public class PackedRange {
         int softBit = endExclusive - startInclusive;
         int hardBit = startInclusive;
 
-        // s'assurer que la borne inférieure est représentée sur 8 bits
+        // s'assurer que la borne inférieure peut étre représentée sur 8 bits
         Preconditions.checkArgument(softBit < (1 << 8));
         Preconditions.checkArgument(softBit >= 0);
 
-        // s'assurer que la borne supérieure est représentée sur 24 bits
+        // s'assurer que la borne supérieure peut étre représentée sur 24 bits
         Preconditions.checkArgument(hardBit < (1 << 24));
         Preconditions.checkArgument(hardBit >= 0);
 

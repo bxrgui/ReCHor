@@ -44,7 +44,7 @@ public final class BufferedPlatforms implements Platforms {
         if (id < 0 || id >= size()) {
             throw new IndexOutOfBoundsException();
         }
-        // Recherche l'ID correspondant dans la structure et retourne sa correspondance dans la stringTable
+        // Extrait l'ID correspondant dans la structure et retourne sa correspondance dans stringTable
         int target = structuredBuffer.getU16(NAME_ID, id);
         return stringTable.get(target);
     }
@@ -62,7 +62,7 @@ public final class BufferedPlatforms implements Platforms {
         if (id < 0 || id >= size()) {
             throw new IndexOutOfBoundsException();
         }
-        // Recherche l'ID correspondant dans la structure
+        // Extrait l'ID correspondant dans la structure
         return structuredBuffer.getU16(STATION_ID, id);
     }
 
