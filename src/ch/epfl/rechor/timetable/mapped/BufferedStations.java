@@ -4,6 +4,11 @@ import ch.epfl.rechor.timetable.Stations;
 import java.nio.ByteBuffer;
 import java.util.List;
 
+/**
+ * Représente un ensemble indexé de gares de transport public sous forme de données aplaties.
+ *
+ * @author Anas Bergui
+ */
 public final class BufferedStations implements Stations {
 
     private final List<String> stringTable;
@@ -21,8 +26,8 @@ public final class BufferedStations implements Stations {
     /**
      * Construit une instance donnant accès aux données aplaties disponibles dans le tableau buffer, en utilisant la
      * table de chaînes stringTable pour déterminer la valeur des chaînes référencées par ces données
-     * @param stringTable
-     * @param buffer
+     * @param stringTable la table des chaînes permettant d'obtenir les noms de gare
+     * @param buffer le ByteBuffer contenant les données aplaties
      */
     public BufferedStations(List<String> stringTable, ByteBuffer buffer) {
         this.stringTable = stringTable;

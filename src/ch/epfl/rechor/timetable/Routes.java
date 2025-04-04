@@ -2,6 +2,11 @@ package ch.epfl.rechor.timetable;
 
 import ch.epfl.rechor.journey.Vehicle;
 
+/**
+ * Représente des lignes de transport public indexées
+ *
+ * @author Anas Bergui
+ */
 public interface Routes extends Indexed{
 
     /**

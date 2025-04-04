@@ -1,5 +1,10 @@
 package ch.epfl.rechor.timetable;
 
+/**
+ * Représente les noms alternatifs des gares
+ *
+ * @author Anas Bergui
+ */
 public interface StationAliases extends Indexed{
     /**
      * Retourne le nom alternatif d'index donné (p. ex. Losanna)

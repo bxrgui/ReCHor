@@ -5,6 +5,10 @@ import ch.epfl.rechor.timetable.Routes;
 import java.nio.ByteBuffer;
 import java.util.List;
 
+/**
+ * Représente un ensemble indexé de lignes de transport public.
+ * Les données sont stockées dans un StructuredBuffer selon la structure définie.
+ */
 public class BufferedRoutes implements Routes {
 
     private final List<String> stringTable;

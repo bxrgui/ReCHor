@@ -5,18 +5,26 @@ import ch.epfl.rechor.Preconditions;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * Représente la structure d'un enregistrement de données aplaties.
+ *
+ * @author Anas Bergui
+ */
 public class Structure {
 
-    private final Field[] fields;
     private final int[] fieldOffsets;
     private final int totalSize;
 
+    /**
+     * Construit une nouvelle structure à partir des champs donnés.
+     * Les champs doivent être fournis dans l'ordre croissant de leur indice.
+     * @param fields les champs constituant la structure
+     */
     public Structure(Field... fields) {
         for (int i = 0; i < fields.length; i++) {
             Field field = fields[i];
             Preconditions.checkArgument(field.index == i);
         }
-        this.fields = fields;
 
         fieldOffsets = new int[fields.length];
         int offset = 0;
@@ -29,8 +37,6 @@ public class Structure {
             }
         }
         totalSize = offset;
-
-
     }
 
     /**

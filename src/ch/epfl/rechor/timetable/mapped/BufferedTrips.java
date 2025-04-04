@@ -5,6 +5,11 @@ import ch.epfl.rechor.timetable.Trips;
 import java.nio.ByteBuffer;
 import java.util.List ;
 
+/**
+ * Représente un ensemble indexé de courses de transport public.
+ *
+ * @author Anas Bergui
+ */
 public class BufferedTrips implements Trips {
     private final List<String> stringTable;
     private final StructuredBuffer buffer;

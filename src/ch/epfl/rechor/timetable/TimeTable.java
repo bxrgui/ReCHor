@@ -2,6 +2,11 @@ package ch.epfl.rechor.timetable;
 
 import java.time.LocalDate;
 
+/**
+ * Représente un horaire de transport public
+ *
+ * @author Anas Bergui
+ */
 public interface TimeTable {
 
     /**

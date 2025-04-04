@@ -8,9 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * TODO: javadoc
- * 
- * @author Anas Bergui (TODO: ton sciper code)
+ * Représente un profil de recherche de voyages.
+ *
+ * @author Anas Bergui
  * @author Eliot Gugler
  */
 public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, List<ParetoFront> stationFront) {

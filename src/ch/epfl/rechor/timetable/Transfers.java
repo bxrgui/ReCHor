@@ -2,6 +2,11 @@ package ch.epfl.rechor.timetable;
 
 import java.util.NoSuchElementException;
 
+/**
+ * Représente des changements indexés
+ *
+ * @author Anas Bergui
+ */
 public interface Transfers extends Indexed{
 
     /**

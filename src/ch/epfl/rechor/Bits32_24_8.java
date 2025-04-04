@@ -1,5 +1,12 @@
 package ch.epfl.rechor;
 
+/**
+ * Classe utilitaire finale et non instanciable pour empaqueter deux valeurs dans un entier 32 bits,
+ * en utilisant 24 bits pour la valeur supérieure et 8 bits pour la valeur inférieure, et pour en extraire
+ * les composantes.
+ *
+ * @author Anas Bergui
+ */
 public class Bits32_24_8 {
 
     /**

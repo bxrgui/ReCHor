@@ -1,5 +1,10 @@
 package ch.epfl.rechor.timetable;
 
+/**
+ * Représente des voies/quais indexés
+ *
+ * @author Anas Bergui
+ */
 public interface Platforms extends Indexed {
     /**
      * Retourne le nom de la voie (p. ex. 70) ou du quai (p. ex. A)

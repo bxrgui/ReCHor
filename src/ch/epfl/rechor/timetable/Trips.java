@@ -1,5 +1,10 @@
 package ch.epfl.rechor.timetable;
 
+/**
+ * Représente des courses de transport public indexées
+ *
+ * @author Anas Bergui
+ */
 public interface Trips extends Indexed {
 
     /**

@@ -10,7 +10,7 @@ import java.util.function.LongConsumer;
  * Ces données sont stockées selon des critères d'optimisation 
  * et cette classe en permet l'accès.
  * 
- * @author Anas Bergui (TODO: ton sciper code)
+ * @author Anas Bergui
  * @author Eliot Gugler
  */
 public class ParetoFront {

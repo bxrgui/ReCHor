@@ -1,5 +1,10 @@
 package ch.epfl.rechor.timetable;
 
+/**
+ * Représente des liaisons indexées
+ *
+ * @author Anas Bergui
+ */
 public interface Connections extends Indexed{
     /**
      * Retourne l'index de l'arrêt de départ de la liaison d'index donné

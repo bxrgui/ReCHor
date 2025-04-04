@@ -12,6 +12,21 @@ import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Représente un horaire chargé à partir d'un dossier contenant les données
+ * binaires du planning. Les données sont obtenues par mappage mémoire.
+ * Les fichiers doivent être organisés comme dans l'archive fournie en exemple.
+ *
+ * @param directory      le chemin vers le dossier contenant les fichiers de l'horaire
+ * @param stringTable    la table des chaînes utilisée pour les données textuelles
+ * @param stations       les gares indexées de l'horaire
+ * @param stationAliases les noms alternatifs indexés des gares de l'horaire
+ * @param platforms      les voies/quais indexés de l'horaire
+ * @param routes         les lignes indexées de l'horaire
+ * @param transfers      les changements indexés de l'horaire
+ *
+ * @author Anas Bergui
+ */
 public record FileTimeTable(Path directory, List<String> stringTable, Stations stations, StationAliases stationAliases,
                             Platforms platforms, Routes routes, Transfers transfers) implements TimeTable {
 
@@ -49,6 +64,13 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
         return new FileTimeTable(directory,stringTable,stations,stationAliases,platforms,routes,transfers);
     }
 
+    /**
+     * Mappe en mémoire le fichier spécifié en lecture seule.
+     *
+     * @param file le chemin vers le fichier à mapper
+     * @return un ByteBuffer en lecture seule contenant l'intégralité du fichier
+     * @throws IOException si une erreur d'entrée/sortie survient lors du mappage
+     */
     private static ByteBuffer mapFile(Path file) throws IOException {
         try (FileChannel fc = FileChannel.open(file, StandardOpenOption.READ)) {
             return fc.map(FileChannel.MapMode.READ_ONLY,0,fc.size());
@@ -97,14 +119,14 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
 
     /**
      * Retourne les courses indexées de l'horaire actives le jour donné
-     * @param date le jour
+     * @param date du jour
      * @return les courses indexées de l'horaire actives le jour donné
      */
     public Trips tripsFor(LocalDate date) {
         Path tripsPath = directory.resolve(date.toString()).resolve("trips.bin");
         try {
             ByteBuffer buffer = mapFile(tripsPath);
-            return (buffer != null) ? new BufferedTrips(stringTable,buffer) : null; // TODO : Pas sur, que faire quand c'est null ?
+            return (buffer != null) ? new BufferedTrips(stringTable,buffer) : null;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

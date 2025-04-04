@@ -1,5 +1,10 @@
 package ch.epfl.rechor.timetable;
 
+/**
+ * Représente des gares indexées
+ *
+ * @author Anas Bergui
+ */
 public interface Stations extends Indexed {
     /**
      * Retourne le nom de la gare d'index donné

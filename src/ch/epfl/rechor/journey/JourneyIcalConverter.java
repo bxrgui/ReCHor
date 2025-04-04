@@ -8,6 +8,11 @@ import java.time.LocalDateTime;
 import java.util.StringJoiner;
 import java.util.UUID;
 
+/**
+ * Convertit un voyage en une chaîne de caractères au format iCalendar.
+ *
+ * @author Anas Bergui
+ */
 public class JourneyIcalConverter {
 
     /**
