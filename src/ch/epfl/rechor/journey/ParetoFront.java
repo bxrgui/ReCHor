@@ -54,10 +54,11 @@ public class ParetoFront {
         Arrays.stream(tuples).forEach(action);
     }
 
+
+    
     /**
      * Classe représentant un bâtisseur de frontière de Pareto.
      * Permet de construire une frontière en ajoutant des tuples tout en respectant les contraintes de dominance.
-     * Une frontière de Pareto est une collection de solutions où aucune autre solution n'est strictement meilleure.
      * Cette classe assure l'ajout de nouveaux éléments tout en maintenant l'intégrité de la frontière.
      */
     public static class Builder {

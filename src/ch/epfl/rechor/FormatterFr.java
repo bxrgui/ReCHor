@@ -41,7 +41,7 @@ public final  class FormatterFr {
 
 
     /**
-     * Retourne la représentation textuelle d'une date et heure.
+     * Retourne la représentation textuelle d'une date et d'une heure.
      *
      * @param dateTime La date et heure à formater
      * @return Une chaîne de caractères représentant la date et l'heure formatées
@@ -60,11 +60,11 @@ public final  class FormatterFr {
      * @return Une chaîne de caractères représentant la voie ou le quai, ou une chaîne vide
      */
     public static String formatPlatformName(Stop stop){
-        if (stop.platformName() == null || stop.platformName().isEmpty()){ // Retourne chaîne vide si c'est une gare ou si voie/quai est vide
+        if (stop.platformName() == null || stop.platformName().isEmpty()){ // Retourne une chaîne vide si c'est une gare ou si voie/quai est vide
             return "";
         }
 
-        // Doit retourner voie si le premier caractère est un chiffre, ou quai s'il n'est pas suivi du nom du quai/voie 
+        // Doit retourner "voie" si le premier caractère est un chiffre, ou "quai" s'il n'est pas suivi du nom du quai ou de la voie 
         return (Character.isDigit(stop.platformName().charAt(0)) ? "voie " : "quai ") + stop.platformName();
     }
 
@@ -102,7 +102,7 @@ public final  class FormatterFr {
             .append(' ')
             .append(leg.depStop().name());
 
-        // s'il y a une voie ou un quai de départ
+        // s'il y a une voie ou un quai de départ l'ajoute
         if (!(formatPlatformName(leg.depStop()).isEmpty())){
             text
                 .append(" (")
@@ -110,12 +110,12 @@ public final  class FormatterFr {
                 .append(')');
         }
 
-        // flèche et nom de la gare d'arrivée
+        // nom de la gare d'arrivée
         text
             .append(" → ")
             .append(leg.arrStop().name());
 
-        // s'il y a une voie ou un quai d'arrivée
+        // s'il y a une voie ou un quai d'arrivée l'ajoute
         if (!(formatPlatformName(leg.arrStop()).isEmpty())){
             text
                 .append(" (arr. ")
@@ -124,8 +124,7 @@ public final  class FormatterFr {
                 .append(formatPlatformName(leg.arrStop()))
                 .append(')');
         }
-
-        // sinon juste l'heure d'arrivée
+        // S'il n'y a pas de voie ou de quai d'arrivée, ajoute juste l'heure d'arrivée
         else{
             text
                 .append(" (arr. ")

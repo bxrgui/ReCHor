@@ -47,7 +47,8 @@ public record Journey(List<Leg> legs) {
     /**
      * Représente une étape effectuée en transport public entre deux arrêts, avec éventuellement des arrêts intermédiaires.
      */
-    public record Transport(Stop depStop, LocalDateTime depTime, Stop arrStop, LocalDateTime arrTime, List<IntermediateStop> intermediateStops, Vehicle vehicle, String route, String destination) implements Leg {
+    public record Transport(Stop depStop, LocalDateTime depTime, Stop arrStop, LocalDateTime arrTime, 
+                            List<IntermediateStop> intermediateStops, Vehicle vehicle, String route, String destination) implements Leg {
       /**
        * Constructeur pour créer un trajet en transport.
        * 
@@ -73,7 +74,6 @@ public record Journey(List<Leg> legs) {
         route = Objects.requireNonNull(route);
         destination = Objects.requireNonNull(destination);
 
-        // Exception automatiquement relevée si null + immutable
         intermediateStops = List.copyOf(intermediateStops);
       }
     }
@@ -104,7 +104,8 @@ public record Journey(List<Leg> legs) {
       }
 
       /**
-       * Retourne la liste des arrêts intermédiaires pour cette étape à pied qui est toujours vide car une étape à pied ne comporte jamais d'arrêts intermédiaires.
+       * Retourne la liste des arrêts intermédiaires pour cette étape à pied qui est toujours vide 
+       * car une étape à pied ne comporte jamais d'arrêts intermédiaires.
        * 
        * @return une liste vide
        */
@@ -180,26 +181,27 @@ public record Journey(List<Leg> legs) {
    * Constructeur pour créer un voyage à partir d'une liste d'étapes.
    * 
    * @param legs la liste des étapes du voyage
-   * @throws IllegalArgumentException si la liste des étapes est vide ou si les étapes ne suivent pas les règles d'alternance
+   * @throws IllegalArgumentException si la liste des étapes est vide ou si les étapes ne respectent pas les règles d'alternance
    */
   public Journey(List<Leg> legs) {
 
-    // n'est pas vide
+    // Vérifie que la liste n'est pas vide
     Preconditions.checkArgument(!legs.isEmpty());
 
-    // les étapes à pied alternent avec celles en transport.
-    for (int i = 0; i < legs.size()-1; i++) {
-      Preconditions.checkArgument(legs.get(i).getClass() != legs.get(i+1).getClass()); 
+    // Vérifie que les étapes à pied alternent avec celles en transport.
+    for (int i = 0; i < legs.size() - 1; i++) {
+      Preconditions.checkArgument(legs.get(i).getClass() != legs.get(i + 1).getClass()); 
     }
 
-    // pour toutes les étapes sauf la première, l'instant de départ ne précède pas celui d'arrivée de la précédente.
+    // Vérifie que, pour toutes les étapes sauf la première, l'instant de départ ne précède pas celui d'arrivée de la précédente.
     for (int i = 1; i < legs.size(); i++) {
-      Preconditions.checkArgument(!(legs.get(i).depTime().isBefore(legs.get(i-1).arrTime()))); 
-      Preconditions.checkArgument(legs.get(i).depStop().equals(legs.get(i-1).arrStop()));
+      Preconditions.checkArgument(!(legs.get(i).depTime().isBefore(legs.get(i - 1).arrTime()))); 
+      Preconditions.checkArgument(legs.get(i).depStop().equals(legs.get(i - 1).arrStop()));
     }
 
     this.legs = List.copyOf(legs);
   }
+
 
 
   /**
@@ -207,7 +209,7 @@ public record Journey(List<Leg> legs) {
    * 
    * @return l'arrêt de départ du voyage
    */
-  public Stop depStop(){ // qui retourne l'arrêt de départ du voyage, c.-à-d. celui de sa première étape
+  public Stop depStop(){ 
     return legs.getFirst().depStop();
   }
 
@@ -217,7 +219,7 @@ public record Journey(List<Leg> legs) {
    * 
    * @return l'arrêt d'arrivée du voyage
    */
-  public Stop arrStop(){ //qui retourne l'arrêt d'arrivée du voyage, c.-à-d. celui de sa dernière étape
+  public Stop arrStop(){ 
     return legs.getLast().arrStop();
   }
 
@@ -237,7 +239,7 @@ public record Journey(List<Leg> legs) {
    * 
    * @return date/heure de fin du voyage
    */
-  public LocalDateTime arrTime(){ //qui retourne la date/heure de fin du voyage, c.-à-d. celle de sa dernière étape
+  public LocalDateTime arrTime(){ 
     return legs.getLast().arrTime();
   }
 

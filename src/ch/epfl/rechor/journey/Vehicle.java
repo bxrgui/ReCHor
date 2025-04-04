@@ -3,7 +3,7 @@ package ch.epfl.rechor.journey;
 import java.util.List;
 
 /**
- * Représente différents types de véhicules utilisés pour le transport public en Suisse.
+ * Représente différents types de véhicules de transport public
  * 
  * @author Eliot Gugler
  */

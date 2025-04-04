@@ -93,7 +93,7 @@ public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, Lis
         }
 
         /**
-         * Associe un bâtisseur d'une frontière Pareto à une gare d'index donné.
+         * Associe un bâtisseur d'une frontière de Pareto à une gare d'index donné.
          * 
          * @param stationId L'index de la gare.
          * @param builder Le bâtisseur de la frontière de Pareto à associer à la gare spécifiée.
@@ -104,7 +104,7 @@ public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, Lis
         }
 
         /**
-         * Retourne le bâtisseur de la frontière Pareto pour la course d'index donné.
+         * Retourne le bâtisseur de la frontière de Pareto pour la course d'index donné.
          * 
          * @param tripId L'index de la course.
          * @return Le bâtisseur de la frontière de Pareto pour la course spécifiée.
@@ -118,7 +118,7 @@ public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, Lis
         }
 
         /**
-         * Associe un bâtisseur de la frontière Pareto à une course d'index donné.
+         * Associe un bâtisseur de la frontière de Pareto à une course d'index donné.
          * 
          * @param tripId L'index de la course.
          * @param builder Le bâtisseur de la frontière de Pareto à associer à la course spécifiée.
@@ -132,7 +132,7 @@ public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, Lis
          * Construit un profil à partir des informations du bâtisseur.
          * Cette méthode crée un profil simple en utilisant les informations stockées dans le bâtisseur, y compris l'horaire, 
          * la date et l'ID de la gare de destination. Elle assemble également les frontières Pareto pour chaque gare.
-         * Définie une frontière Pareto vide si aucune frontière de Pareto n'a été définie pour une gare.
+         * Définie une frontière de  Pareto vide si aucune frontière de Pareto n'a été définie pour une gare.
          * 
          * @return Un Profile représentant le profil construit, avec les frontières Pareto des gares spécifiées.
          */

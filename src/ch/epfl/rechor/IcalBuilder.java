@@ -56,7 +56,6 @@ public final class IcalBuilder {
         text
             .append(plieText(name.name() + ":" + value))
             .append("\r\n");
-        // Retourne l'instance de construction
         return this;
     }
 
@@ -69,10 +68,10 @@ public final class IcalBuilder {
      * @return L'instance actuelle d'IcalBuilder
      */
     public IcalBuilder add(Name name, LocalDateTime dateTime){
-        // Permet d'écrire la suite de caractères selon le pattern comme exigé dans la consigne
+        // Permet d'écrire la suite de caractères selon un pattern textuelle 
         String formattedDate = dateTime.format(DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss"));
 
-        // Ajouter au texte et retourner l'instance de construction
+        // Ajoute au texte la date formatée
         text
             .append(name.name())
             .append(":")
@@ -96,7 +95,7 @@ public final class IcalBuilder {
             .append(component.name())
             .append("\r\n");
 
-        // Ajout des composants commencés pour la méthode end
+        // Garde en mémoire les composants commencés 
         ComponentList.add(component);
         return this;
     }
@@ -109,7 +108,7 @@ public final class IcalBuilder {
      * @throws IllegalArgumentException Si aucun composant n'a été commencé
      */
     public IcalBuilder end(){
-        // S'assure que la liste contient un composant begin
+        // S'assure que la liste contient un composant begin en mémoire
         Preconditions.checkArgument(!ComponentList.isEmpty());
         
         // Enlève le composant qui a été terminé de la liste 
@@ -155,7 +154,7 @@ public final class IcalBuilder {
                 .append(textLine, 0, 75 - countSpace)
                 .append("\r\n ");
             
-            textLine = textLine.substring(75 - countSpace); // Soustrait les lignes
+            textLine = textLine.substring(75 - countSpace); // Enlève les lignes
             countSpace = 1; // Prend en compte l'ajout d'un espace après le retour à la ligne
         }
 
@@ -164,5 +163,4 @@ public final class IcalBuilder {
 
         return stock.toString();
     }
-
 }

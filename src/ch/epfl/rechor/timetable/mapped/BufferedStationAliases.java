@@ -19,7 +19,7 @@ public final class BufferedStationAliases implements StationAliases {
     private final int ALIAS_ID = 0;
     private final int ALIAS_NAME_ID = 1;
 
-    // Définition de la structure (deux champs de type U16)
+    // Définition de la structure 
     private static final Structure ALIAS_STRUCTURE = new Structure(
         Structure.field(0, Structure.FieldType.U16),
         Structure.field(1, Structure.FieldType.U16)
