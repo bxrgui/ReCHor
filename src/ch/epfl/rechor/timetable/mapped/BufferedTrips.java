@@ -1,7 +1,6 @@
 package ch.epfl.rechor.timetable.mapped;
 
 import ch.epfl.rechor.timetable.Trips;
-
 import java.nio.ByteBuffer;
 import java.util.List ;
 
@@ -36,6 +35,7 @@ public class BufferedTrips implements Trips {
     /**
      * Retourne l'index de la ligne à laquelle la course d'index donné appartient
      * @param id l'index de la course
+     * @throws IndexOutOfBoundsException si l'index est invalide
      * @return l'index de la ligne à laquelle la course d'index donné appartient
      */
     public int routeId(int id) {
@@ -45,6 +45,7 @@ public class BufferedTrips implements Trips {
     /**
      * Retourne le nom de la destination finale de la course
      * @param id l'index de la course
+     * @throws IndexOutOfBoundsException si l'index est invalide
      * @return le nom de la destination finale de la course
      */
     public String destination(int id) {

@@ -8,6 +8,8 @@ import java.util.List;
 /**
  * Représente un ensemble indexé de lignes de transport public.
  * Les données sont stockées dans un StructuredBuffer selon la structure définie.
+ * 
+ * @author Anas Bergui
  */
 public class BufferedRoutes implements Routes {
 

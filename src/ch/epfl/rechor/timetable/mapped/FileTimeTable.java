@@ -135,6 +135,7 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
     /**
      * Retourne les liaisons indexées de l'horaire actives le jour donné
      * @param date le jour
+     * @throws UncheckedIOException si une erreur d'entrée/sortie se produit lors de la lecture des fichiers.
      * @return les liaisons indexées de l'horaire actives le jour donné
      */
     public Connections connectionsFor(LocalDate date) {

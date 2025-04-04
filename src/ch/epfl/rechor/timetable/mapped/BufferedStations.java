@@ -37,6 +37,7 @@ public final class BufferedStations implements Stations {
     /**
      * Retourne le nom de la gare d'index donné
      * @param id l'index de la gare
+     * @throws IndexOutOfBoundsException si l'index est invalide
      * @return le nom de la gare d'index donné
      */
     @Override
@@ -48,6 +49,7 @@ public final class BufferedStations implements Stations {
     /**
      * Retourne la longitude, en degrés, de la gare d'index donné
      * @param id index de la gare
+     * @throws IndexOutOfBoundsException si l'index est invalide
      * @return Retourne la longitude, en degrés, de la gare d'index donné
      */
     @Override
@@ -59,6 +61,7 @@ public final class BufferedStations implements Stations {
     /**
      * Retourne la latitude, en degrés, de la gare d'index donné
      * @param id index de la gare
+     * @throws IndexOutOfBoundsException si l'index est invalide
      * @return Retourne la latitude, en degrés, de la gare d'index donné
      */
     @Override

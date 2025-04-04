@@ -1,9 +1,7 @@
 package ch.epfl.rechor.timetable.mapped;
 
 import ch.epfl.rechor.Preconditions;
-
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * Représente la structure d'un enregistrement de données aplaties.
@@ -15,10 +13,13 @@ public class Structure {
     private final int[] fieldOffsets;
     private final int totalSize;
 
+
+    //TODO verifie avec la consign les cas d'excpetion et ajoute les au javadoc avec @throws 
+
     /**
      * Construit une nouvelle structure à partir des champs donnés.
      * Les champs doivent être fournis dans l'ordre croissant de leur indice.
-     * @param fields les champs constituant la structure
+     * @param fields les champs constituant la structure 
      */
     public Structure(Field... fields) {
         for (int i = 0; i < fields.length; i++) {

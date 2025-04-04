@@ -14,13 +14,19 @@ import java.util.function.LongConsumer;
  * @author Eliot Gugler
  */
 public class ParetoFront {
-
     private final long[] tuples;
     public static final ParetoFront EMPTY = new ParetoFront(new long[0]);
 
+    /**
+     * Constructeur d'une frontière de Pareto.
+     * 
+     * 
+     * @param tuples Un tableau de longs représentant les tuples associés à l'ensemble de Pareto.
+     */
     private ParetoFront(long[] tuples){
         this.tuples = tuples;
-    };
+    }
+
 
     /**
      * Retourne la taille de la frontière de Pareto
@@ -30,11 +36,13 @@ public class ParetoFront {
         return tuples.length;
     }
 
+
     /**
      * Retourne les critères d'optimisation empaquetés dont l'heure d'arrivée et le nombre de changements sont ceux
-     * donnés, ou lève une NoSuchElementException si ces critères ne font pas partie de la frontière
+     * donnés
      * @param arrMins minutes d'arrivée
      * @param changes nombre de changements
+     * @throws NoSuchElementException si ces critères ne font pas partie de la frontière
      * @return les critères d'optimisation empaquetés correspondants aux arguments
      */
     public long get(int arrMins, int changes){
@@ -46,6 +54,7 @@ public class ParetoFront {
         throw new NoSuchElementException();
     }
 
+
     /**
      * Appelle la méthode accept de l'action de type LongConsumer donnée avec chacun des critères de la frontière
      * @param action l'action a effectuer sur chaqu'un des critères
@@ -55,7 +64,6 @@ public class ParetoFront {
     }
 
 
-    
     /**
      * Classe représentant un bâtisseur de frontière de Pareto.
      * Permet de construire une frontière en ajoutant des tuples tout en respectant les contraintes de dominance.

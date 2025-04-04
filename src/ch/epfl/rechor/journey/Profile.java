@@ -8,17 +8,25 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Représente un profil de recherche de voyages.
+ * Représente un profil de recherche de voyages pour une station.
+ * Prenant en compte la frontière de Pareto de chaque gare du réseau,
+ * permettant d'atteindre la destination choisie.
  *
  * @author Anas Bergui
  * @author Eliot Gugler
  */
 public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, List<ParetoFront> stationFront) {
 
+    /**
+     * Construit un Profile.
+     * 
+     * @param stationFront Les frontières de Pareto des stations du réseau.
+     */
     public Profile {
         stationFront = List.copyOf(stationFront);
     }
 
+    
     /**
      * Retourne les liaisons correspondant au profil, c'est-à-dire celles de l'horaire à la date donnée.
      *
@@ -28,6 +36,7 @@ public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, Lis
         return timeTable.connectionsFor(date);
     }
 
+
     /**
      * Retourne les courses correspondant au profil, c'est-à-dire celles de l'horaire à la date donnée.
      *
@@ -36,6 +45,7 @@ public record Profile(TimeTable timeTable, LocalDate date, int arrStationId, Lis
     public Trips trips() {
         return timeTable.tripsFor(date);
     }
+
 
     /**
      * Retourne la frontière de Pareto pour la gare d'index donné.
