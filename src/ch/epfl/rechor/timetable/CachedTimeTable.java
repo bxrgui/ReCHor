@@ -7,13 +7,13 @@ import java.util.Objects;
 /**
  * Représente un horaire de transport public avec cache.
  * 
- * <p>Cette classe implémente {@link TimeTable} en ajoutant un mécanisme de cache
- * pour les méthodes {@code tripsFor} et {@code connectionsFor}. Cela permet
+ * <Cette classe implémente Timetable en ajoutant un mécanisme de cache
+ * pour les méthodes des voyages et liaisons. Cela permet
  * d'éviter de recalculer les courses et les liaisons pour une même date
- * si celles-ci ont déjà été demandées précédemment.</p>
+ * si celles-ci ont déjà été chargé dans le cache précédemment.
  * 
- * <p>Pour toutes les autres méthodes de l'interface, cette classe délègue simplement
- * l'appel à l'horaire sous-jacent passé lors de la construction.</p>
+ * Pour toutes les autres méthodes de l'interface, cette classe délègue simplement
+ * l'appel à l'horaire sous-jacent passé lors de la construction.
  *
  * @author Eliot Gugler
  */
