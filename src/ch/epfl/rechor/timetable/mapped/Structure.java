@@ -14,8 +14,6 @@ public class Structure {
     private final int totalSize;
 
 
-    //TODO verifie avec la consign les cas d'excpetion et ajoute les au javadoc avec @throws 
-
     /**
      * Construit une nouvelle structure à partir des champs donnés.
      * Les champs doivent être fournis dans l'ordre croissant de leur indice.
