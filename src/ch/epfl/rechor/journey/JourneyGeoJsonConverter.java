@@ -3,63 +3,75 @@ package ch.epfl.rechor.journey;
 import ch.epfl.rechor.Json;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 public class JourneyGeoJsonConverter {
     private JourneyGeoJsonConverter(){}
 
     public static String toGeoJson(Journey journey){
-        HashMap<String, Json> geoJson = new HashMap<>(); 
-        ArrayList<Json> allCoordinates = new ArrayList<>();
+        HashMap<String, Json> geoJson = new LinkedHashMap<>(); 
+        Set<Json> allCoordinates = new LinkedHashSet<>();
 
         for (Journey.Leg leg : journey.legs()) {
-            List<Json> coordinates = new ArrayList<>();  
 
             if (leg instanceof Journey.Leg.Transport transportLeg) {
                 // Ajouter la coordonnée de départ sous forme de Json
-                coordinates.clear();
                 Stop depStop = transportLeg.depStop();
-                coordinates.add(new Json.JNumber(depStop.longitude())); 
-                coordinates.add(new Json.JNumber(depStop.latitude()));  
-                allCoordinates.add(new Json.JArray(coordinates));
+                double longitude = Math.round(depStop.longitude() * 1e5) / 1e5;
+                double latitude = Math.round(depStop.latitude() * 1e5) / 1e5;
+                allCoordinates.add(new Json.JArray(List.of(
+                    new Json.JNumber(longitude),
+                    new Json.JNumber(latitude)
+                )));
 
                 // Ajouter les arrêts intermédiaires sous forme de Json
                 for (Journey.Leg.IntermediateStop intermediateStop : transportLeg.intermediateStops()) {
-                    coordinates.clear();
                     Stop stop = intermediateStop.stop();
-                    coordinates.add(new Json.JNumber(stop.longitude()));  
-                    coordinates.add(new Json.JNumber(stop.latitude()));  
-                    allCoordinates.add(new Json.JArray(coordinates));
+                    double stopLongitude = Math.round(stop.longitude() * 1e5) / 1e5;
+                    double stopLatitude = Math.round(stop.latitude() * 1e5) / 1e5;
+                    allCoordinates.add(new Json.JArray(List.of(
+                        new Json.JNumber(stopLongitude),
+                        new Json.JNumber(stopLatitude)
+                    )));
                 }
 
                 // Ajouter l'arrêt final sous forme de Json
-                coordinates.clear();
                 Stop arrStop = transportLeg.arrStop();
-                coordinates.add(new Json.JNumber(arrStop.longitude()));  
-                coordinates.add(new Json.JNumber(arrStop.latitude()));  
-                allCoordinates.add(new Json.JArray(coordinates));
+                double arrLongitude = Math.round(arrStop.longitude() * 1e5) / 1e5;
+                double arrLatitude = Math.round(arrStop.latitude() * 1e5) / 1e5;
+                allCoordinates.add(new Json.JArray(List.of(
+                    new Json.JNumber(arrLongitude),
+                    new Json.JNumber(arrLatitude)
+                )));
             }
 
             if (leg instanceof Journey.Leg.Foot footLeg) {
                 // Ajouter la coordonnée de départ sous forme de Json
-                coordinates.clear();
                 Stop depStop = footLeg.depStop();
-                coordinates.add(new Json.JNumber(depStop.longitude()));  
-                coordinates.add(new Json.JNumber(depStop.latitude()));  
-                allCoordinates.add(new Json.JArray(coordinates));
+                double depLongitude = Math.round(depStop.longitude() * 1e5) / 1e5;
+                double depLatitude = Math.round(depStop.latitude() * 1e5) / 1e5;
+                allCoordinates.add(new Json.JArray(List.of(
+                    new Json.JNumber(depLongitude),
+                    new Json.JNumber(depLatitude)
+                )));
 
                 // Ajouter l'arrêt final sous forme de Json
-                coordinates.clear();
                 Stop arrStop = footLeg.arrStop();
-                coordinates.add(new Json.JNumber(arrStop.longitude()));  
-                coordinates.add(new Json.JNumber(arrStop.latitude())); 
-                allCoordinates.add(new Json.JArray(coordinates));
+                double arrLongitude = Math.round(arrStop.longitude() * 1e5) / 1e5;
+                double arrLatitude = Math.round(arrStop.latitude() * 1e5) / 1e5;
+                allCoordinates.add(new Json.JArray(List.of(
+                    new Json.JNumber(arrLongitude),
+                    new Json.JNumber(arrLatitude)
+                ))); 
             }
-  
-        }
 
+        }
+        ArrayList<Json> s = new ArrayList<>(allCoordinates);
         geoJson.put("type", new Json.JString("LineString"));
-        geoJson.put("coordinates", new Json.JArray(allCoordinates));  
+        geoJson.put("coordinates", new Json.JArray(s));  
 
         return new Json.JObject(geoJson).toString();
     }
