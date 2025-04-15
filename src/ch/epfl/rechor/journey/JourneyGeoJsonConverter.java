@@ -8,10 +8,34 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+
+/**
+ * Convertisseur de parcours Journey en représentation GeoJSON.
+ * 
+ * Cette classe utilitaire permet de convertir un trajet
+ * en une chaîne JSON au format GeoJSON, représentant le tracé du parcours
+ * sous forme de ligne brisé
+ *  
+ * @author Eliot Gugler
+ */
 public class JourneyGeoJsonConverter {
+    /**
+     * Constructeur privé pour empêcher l'instanciation.
+     */
     private JourneyGeoJsonConverter(){}
 
+    /**
+     * Convertit un Trajet en chaîne JSON au format GeoJSON repésentant 
+     * le tracé du parcours sous forme de ligne brisé.
+     *
+     * @param journey le parcours à convertir
+     * @return une chaîne représentant le parcours au format GeoJSON
+     */
     public static String toGeoJson(Journey journey){
+        if (journey == null){
+            throw new NullPointerException();
+        }
+
         HashMap<String, Json> geoJson = new LinkedHashMap<>(); 
         Set<Json> allCoordinates = new LinkedHashSet<>();
 

@@ -7,7 +7,7 @@ import java.util.Objects;
 /**
  * Représente un horaire de transport public avec cache.
  * 
- * <Cette classe implémente Timetable en ajoutant un mécanisme de cache
+ * Cette classe implémente Timetable en ajoutant un mécanisme de cache
  * pour les méthodes des voyages et liaisons. Cela permet
  * d'éviter de recalculer les courses et les liaisons pour une même date
  * si celles-ci ont déjà été chargé dans le cache précédemment.
