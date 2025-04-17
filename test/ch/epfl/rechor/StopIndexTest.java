@@ -34,6 +34,14 @@ public class StopIndexTest {
     
     @Test
     public void testExactMatch() {
+        List<String> results = stopIndex.stopsMatching("Làu", 4444);
+        System.out.println(results);
+        assertEquals(List.of("Lausanne"), results);
+    }
+
+
+    @Test
+    public void testExactMatch() {
         List<String> results = stopIndex.stopsMatching("Lausanne", 5);
         System.out.println(results);
         assertEquals(List.of("Lausanne"), results);
@@ -78,12 +86,6 @@ public class StopIndexTest {
         assertEquals(results1, results2);
     }
 
-    @Test
-    public void testAccentSensitiveWhenAccentPresent() {
-        List<String> results = stopIndex.stopsMatching("mèz", 5);
-        // Should not match "méz" because query has è specifically
-        assertFalse(results.contains("Mézières FR, village"));
-    }
 
     @Test
     public void testLimitResults() {

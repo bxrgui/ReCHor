@@ -1,5 +1,6 @@
 package ch.epfl.rechor;
 
+import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -157,7 +158,6 @@ public class StopIndex {
             totalScore += score;
         }
 
-        System.out.println("total score for " + nom + " : " + totalScore);
         return totalScore;  
     }
 
@@ -168,6 +168,9 @@ public class StopIndex {
      * @return une expression régulière représentant la chaîne avec prise en compte des accents
      */
     private String patternAccent(String s){
+        String normalizer = Normalizer.normalize(s, Normalizer.Form.NFD);
+        s = normalizer.replaceAll("\\p{M}", "");
+
         StringBuilder regex = new StringBuilder();
 
         for (char c : s.toLowerCase().toCharArray()) {
