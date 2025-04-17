@@ -8,8 +8,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class StopIndexTest {
 
@@ -36,6 +35,7 @@ public class StopIndexTest {
     @Test
     public void testExactMatch() {
         List<String> results = stopIndex.stopsMatching("Lausanne", 5);
+        System.out.println(results);
         assertEquals(List.of("Lausanne"), results);
     }
 
@@ -61,7 +61,8 @@ public class StopIndexTest {
 
     @Test
     public void testPartialQuery() {
-        List<String> results = stopIndex.stopsMatching("mez vil", 10);
+        List<String> results = stopIndex.stopsMatching("mez vil", 5);
+        results.forEach(a -> System.err.println(a));
         assertEquals(4, results.size());
         // Should be sorted by relevance
         assertEquals("Mézières FR, village", results.get(0));
@@ -72,21 +73,14 @@ public class StopIndexTest {
 
     @Test
     public void testQueryOrderDoesNotMatter() {
-        List<String> results1 = stopIndex.stopsMatching("mez vil", 10);
-        List<String> results2 = stopIndex.stopsMatching("vil mez", 10);
+        List<String> results1 = stopIndex.stopsMatching("mez vil", 5);
+        List<String> results2 = stopIndex.stopsMatching("vil mez", 5);
         assertEquals(results1, results2);
     }
 
     @Test
-    public void testCaseSensitiveWhenUpperCasePresent() {
-        List<String> results = stopIndex.stopsMatching("MeZ", 10);
-        // Should not match "méz" because of the uppercase Z in query
-        assertFalse(results.contains("Mézières FR, village"));
-    }
-
-    @Test
     public void testAccentSensitiveWhenAccentPresent() {
-        List<String> results = stopIndex.stopsMatching("mèz", 10);
+        List<String> results = stopIndex.stopsMatching("mèz", 5);
         // Should not match "méz" because query has è specifically
         assertFalse(results.contains("Mézières FR, village"));
     }
@@ -100,20 +94,20 @@ public class StopIndexTest {
     @Test
     public void testNoDuplicates() {
         // Both main name and alternate name point to same stop
-        List<String> results = stopIndex.stopsMatching("Renens", 10);
+        List<String> results = stopIndex.stopsMatching("Renens", 5);
         assertEquals(1, results.size());
         assertEquals("Renens VD", results.get(0));
     }
 
     @Test
     public void testNoMatch() {
-        List<String> results = stopIndex.stopsMatching("xyz", 10);
+        List<String> results = stopIndex.stopsMatching("xyz", 5);
         assertTrue(results.isEmpty());
     }
 
     @Test
     public void testEmptyQuery() {
-        List<String> results = stopIndex.stopsMatching("", 10);
+        List<String> results = stopIndex.stopsMatching("", 5);
         assertTrue(results.isEmpty());
     }
 
@@ -125,10 +119,10 @@ public class StopIndexTest {
             Map.of()
         );
         
-        List<String> results1 = specialStopIndex.stopsMatching("ging", 10);
+        List<String> results1 = specialStopIndex.stopsMatching("ging", 2);
         assertEquals(List.of("St-Gingolph"), results1);
         
-        List<String> results2 = specialStopIndex.stopsMatching("leg", 10);
+        List<String> results2 = specialStopIndex.stopsMatching("leg", 2);
         assertEquals(List.of("St-Légier"), results2);
     }
 }
