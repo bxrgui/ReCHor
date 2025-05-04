@@ -1,5 +1,9 @@
 package ch.epfl.rechor.gui;
 
+import javafx.beans.binding.Bindings;
+import javafx.beans.value.ObservableValue;
+import javafx.scene.control.ListView;
+
 public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO) {
 
     public static SummaryUI create(ObservableValue<List<Journey>> journeysO, ObservableValue<LocalTime> desiredTimeO) {
