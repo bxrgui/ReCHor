@@ -36,7 +36,7 @@ public class CachedTimeTable implements TimeTable {
      * @param underlying l'horaire sous-jacent à utiliser (doit étre non null)
      * @throws NullPointerException si l'horaire sous-jacent est null
      */
-    CachedTimeTable(TimeTable underlying ){
+    public CachedTimeTable(TimeTable underlying ){
         this.underlying = Objects.requireNonNull(underlying); 
     }
 

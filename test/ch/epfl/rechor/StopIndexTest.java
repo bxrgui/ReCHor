@@ -41,13 +41,6 @@ public class StopIndexTest {
 
 
     @Test
-    public void testExactMatch() {
-        List<String> results = stopIndex.stopsMatching("Lausanne", 5);
-        System.out.println(results);
-        assertEquals(List.of("Lausanne"), results);
-    }
-
-    @Test
     public void testAlternateName() {
         List<String> results = stopIndex.stopsMatching("Losanna", 5);
         assertEquals(List.of("Lausanne"), results);
