@@ -76,13 +76,24 @@ public record QueryUI(
         DateTimeFormatter display = DateTimeFormatter.ofPattern("HH:mm");
         DateTimeFormatter parse = DateTimeFormatter.ofPattern("H:mm");
         StringConverter<LocalTime> converter = new LocalTimeStringConverter(display, parse);
-        TextFormatter<LocalTime> timeFormatter = new TextFormatter<>(converter, LocalTime.now());
+        TextFormatter<LocalTime> timeFormatter = new TextFormatter<>(converter, LocalTime.now().withSecond(0).withNano(0));
         timeField.setTextFormatter(timeFormatter);
 
         // Garder le champ actif mais observer les changements de l'arrêt d'arrivée
         arr.stop().addListener((obs, oldVal, newVal) -> {
-            if (newVal != null && !newVal.isBlank()) {
-                timeFormatter.setValue(LocalTime.now());
+            if (newVal != null && !newVal.isBlank() && timeField.getText().isBlank()) {
+                timeFormatter.setValue(LocalTime.now().withSecond(0).withNano(0));
+            }
+        });
+
+        timeField.textProperty().addListener((obs, oldText, newText) -> {
+            if (!newText.isBlank()) {
+                try {
+                    LocalTime parsedTime = LocalTime.parse(newText, display);
+                    timeFormatter.setValue(parsedTime);
+                } catch (Exception e) {
+                    // Handle parsing exception if needed
+                }
             }
         });
 
@@ -102,6 +113,19 @@ public record QueryUI(
             System.err.println("Erreur lors du chargement du CSS: " + e.getMessage());
             e.printStackTrace();
         }
+
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        datePicker.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(LocalDate date) {
+                return date != null ? dateFormatter.format(date) : "";
+            }
+
+            @Override
+            public LocalDate fromString(String string) {
+                return string != null && !string.isEmpty() ? LocalDate.parse(string, dateFormatter) : null;
+            }
+        });
 
         return new QueryUI(
                 root,

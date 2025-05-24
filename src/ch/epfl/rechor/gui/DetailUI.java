@@ -39,8 +39,9 @@ import java.util.ArrayList;
  * Fournit une méthode pour obtenir la racine de l'interface graphique.
  *
  * @author Eliot Gugler
+ * @author Anas Bergui
  */
-public interface DetailUI {
+public record DetailUI(Node rootNode) {
     /**
      * Crée le graphe de scène et retourne une instance de DetailUI contenant une référence à sa racine.
      * Cette méthode permet de construire et d'initialiser l'interface graphique pour afficher les détails
@@ -116,7 +117,7 @@ public interface DetailUI {
             }
         });
 
-        return () -> root;
+        return new DetailUI(root);
     }
 
     /**
@@ -338,13 +339,10 @@ public interface DetailUI {
         }
     }
 
-    /**
-     * Retourne le nœud racine de l'interface graphique.
-     *
-     * @return Le nœud racine de l'interface graphique.
-     */
-    Node rootNode();
-
+    @Override
+    public Node rootNode() {
+        return rootNode;
+    }
 }
 
 

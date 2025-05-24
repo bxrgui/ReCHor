@@ -34,8 +34,7 @@ import java.util.stream.Collectors;
  *
  * @author Anas Bergui
  */
-public final class
-Main extends Application {
+public final class Main extends Application {
     // Cache pour éviter de recalculer les profils déjà calculés
     private final Map<String, Profile> profileCache = new HashMap<>();
     // Valeur observable contenant la liste des voyages
@@ -129,12 +128,7 @@ Main extends Application {
                         // Extraction des voyages
                         List<Journey> allJourneys = JourneyExtractor.journeys(profile, depStationId);
 
-                        // Filtrage par heure de départ
-                        List<Journey> filteredJourneys = allJourneys.stream()
-                                .filter(j -> !j.depTime().toLocalTime().isBefore(time))
-                                .collect(Collectors.toList());
-
-                        return filteredJourneys;
+                        return allJourneys;
                     } catch (Exception e) {
                         e.printStackTrace();
                         return List.of();

@@ -22,21 +22,23 @@ import java.util.stream.Stream;
  * les noms principaux apparaissent dans la liste de résultats.
  *
  * @author Eliot Gugler
+ * @author Anas Bergui
  */
 public class StopIndex {
 
-    private List<String> name;
-    private Map<String, String> altName;
+    private final List<String> name;
+    private final Map<String, String> altName;
 
-    // table pour le regex
-    private static final Map<Character, String> EQUIVALENCES = Map.of(
-            'a', "[aáàâä]",
-            'e', "[eéèêë]",
-            'i', "[iíìîï]",
-            'o', "[oóòôö]",
-            'u', "[uúùûü]",
-            'c', "[cç]"
-    );
+    /**
+     * Normalise le text pour une meilleur correspondance
+     * @param text le texte à normaliser.
+     * @return le texte normalisé.
+     */
+    private String normalizeText(String text) {
+        if (text == null) return "";
+        String normalized = Normalizer.normalize(text, Normalizer.Form.NFD);
+        return normalized.replaceAll("\\p{M}", "");
+    }
 
     /**
      * Construit un index de noms d'arrêts à partir d'une liste de noms principaux
@@ -64,56 +66,62 @@ public class StopIndex {
      */
     public List<String> stopsMatching(String query, int maxStation){
         if (query == null){
-            throw new NullPointerException();
+            throw new NullPointerException("Query cannot be null.");
         }
 
         if ( maxStation < 0){
-            throw new IndexOutOfBoundsException();
+            throw new IllegalArgumentException("maxStation cannot be negative.");
         }
 
         if (query.isBlank()){
             return List.of();
         }
 
-
-        // Index binaire pour la méthode Pattern
-        int flags = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
-
         // Sépare un mot en une liste délimitée par ses espaces
-        String[] subQuery = query.trim().split("\\s+");
+        String[] subQueryParts = query.trim().split("\\s+");
 
         // Utilisation d'un Stream pour effectuer la recherche
-        return  Stream.concat(name.stream(), altName.keySet().stream())
+        return  Stream.concat(this.name.stream(), this.altName.keySet().stream())
                 // Évite les doublons
                 .distinct()
                 // Filtre les noms selon les critères de recherche
-                .filter( (nom) -> {
+                .filter( (stopName) -> {
+                    String normalizedStopName = normalizeText(stopName);
                     // Compare si tous les éléments du mot séparé sont équivalents au nom recherché
-                    return  Arrays.stream(subQuery).allMatch((sq) ->{
-                        // Transforme la partie du mot itéré pour ignorer la sensibilité aux caractères spéciaux
-                        Pattern pattern = Pattern.compile(patternAccent(sq), flags);
+                    return  Arrays.stream(subQueryParts).allMatch((sq) ->{
+                        String normalizedSq = normalizeText(sq);
+                        if (normalizedSq.isEmpty()) return true;
+
+                        int currentFlags = Pattern.UNICODE_CASE;
+                        if (sq.equals(sq.toLowerCase(java.util.Locale.ROOT))) {
+                            currentFlags |= Pattern.CASE_INSENSITIVE;
+                        }
+                        Pattern pattern = Pattern.compile(Pattern.quote(normalizedSq), currentFlags);
                         // Vérifie si une partie du mot recherché est équivalente au nom des stations
-                        return pattern.matcher(nom).find();
+                        return pattern.matcher(normalizedStopName).find();
                     });
                 })
                 // Transformation en Map pour le score, avec utilisation d'une LinkedHashMap pour conserver l'ordre d'insertion
-                .collect(Collectors.toMap(nom -> nom, nom -> Score(subQuery, nom), (a, b) -> a, LinkedHashMap::new))
+                .collect(Collectors.toMap(
+                        stopName -> stopName,
+                        stopName -> Score(subQueryParts, stopName), // Pass original subQueryParts
+                        (a, b) -> a, LinkedHashMap::new))
                 // Trie des noms en fonction du score
                 .entrySet().stream()
                 .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
                 .map(Map.Entry::getKey)
-                .map(nom -> {
+                .map(stopName -> {
                     // Si le nom est dans altName, remplace le nom par sa valeur
-                    if (altName.containsKey(nom)) {
-                        return altName.get(nom);
+                    if (this.altName.containsKey(stopName)) {
+                        return this.altName.get(stopName);
                     }
-                    return nom;
+                    return stopName;
                 })
                 .distinct()
                 //limit selon le nombre de station recherché
                 .limit(maxStation)
                 // renvoie sous forme de list
-                .collect(Collectors.toList());
+                .toList();
     }
 
     /**
@@ -122,66 +130,53 @@ public class StopIndex {
      * leur position au début ou à la fin. Il est utilisé pour trier
      * les résultats par pertinence.
      *
-     * @param subQuery les sous-chaînes de la requête de recherche (découpées)
-     * @param nom le nom d'arrêt à évaluer
+     * @param subQueryParts les sous-chaînes de la requête de recherche (découpées, original case)
+     * @param stopName le nom d'arrêt à évaluer (original case)
      * @return un score de pertinence pour le nom donné
      */
-    private int Score(String[] subQuery, String nom) {
-        int flags = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
+    private int Score(String[] subQueryParts, String stopName) {
+        String normalizedStopName = normalizeText(stopName);
         int totalScore = 0;
 
         // Parcours chaque sous-requête
-        for (String querry : subQuery) {
-            Pattern pattern = Pattern.compile(patternAccent(querry), flags);
-            int scoreBase = 0;
+        for (String sq : subQueryParts) {
+            String normalizedSq = normalizeText(sq);
+            if (normalizedSq.isEmpty()) continue;
 
-            Matcher matcher = pattern.matcher(nom);
+            int currentFlags = Pattern.UNICODE_CASE;
+            if (sq.equals(sq.toLowerCase(java.util.Locale.ROOT))) {
+                currentFlags |= Pattern.CASE_INSENSITIVE;
+            }
+            Pattern pattern = Pattern.compile(Pattern.quote(normalizedSq), currentFlags);
+
+            int scoreBase = 0;
+            Matcher matcher = pattern.matcher(normalizedStopName);
             // Compte le nombre de fois où la sous-requête apparaît
             while (matcher.find()) {
                 scoreBase++;
             }
 
+            if (scoreBase == 0) continue;
+
             // Calcul du score de base
-            int score = (int) ((scoreBase * 100) / nom.length());
+            int score = (normalizedStopName.isEmpty()) ? 0 : (int) ((scoreBase * 100.0) / normalizedStopName.length());
+
 
             // Vérifie si la sous-requête est au début
-            if (pattern.matcher(nom).lookingAt()) {
+            if (pattern.matcher(normalizedStopName).lookingAt()) {
                 score *= 4; // Facteur pour le début
             }
 
             // Vérifie si la sous-requête est à la fin
-            if (pattern.matcher(nom).find(nom.length() - querry.length())) {
-
-                score *= 2; // Facteur pour la fin
+            Matcher endMatcher = Pattern.compile(Pattern.quote(normalizedSq) + "$", currentFlags).matcher(normalizedStopName);
+            if (endMatcher.find()) {
+                score *= 2;
             }
 
             totalScore += score;
         }
 
         return totalScore;
-    }
-
-    /**
-     * Transforme une chaîne de caractères en une expression régulière tolérante aux accents.
-     *
-     * @param s la chaîne à transformer
-     * @return une expression régulière représentant la chaîne avec prise en compte des accents
-     */
-    private String patternAccent(String s){
-        String normalizer = Normalizer.normalize(s, Normalizer.Form.NFD);
-        s = normalizer.replaceAll("\\p{M}", "");
-
-        StringBuilder regex = new StringBuilder();
-
-        for (char c : s.toLowerCase().toCharArray()) {
-            if (EQUIVALENCES.containsKey(c)) {
-                regex.append(EQUIVALENCES.get(c));
-            } else {
-                regex.append(Pattern.quote(String.valueOf(c)));
-            }
-        }
-
-        return regex.toString();
     }
 
 }

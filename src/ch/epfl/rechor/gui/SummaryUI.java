@@ -53,20 +53,39 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
             System.err.println("CSS load error: " + e.getMessage());
         }
 
-        /* Items initiaux + binding futur */
-        if (journeysO.getValue() != null)
-            list.getItems().setAll(journeysO.getValue());
-
-        journeysO.addListener((o, oldV, newV) ->
-                list.getItems().setAll(newV == null ? List.of() : newV));
-
-        /* Sélection initiale selon heure désirée */
-        Platform.runLater(() -> {
-            selectClosest(list, depTimeO.getValue());
+        /* Listener for when the journey list itself changes */
+        journeysO.addListener((obsJourneys, oldJourneys, newJourneys) -> {
+            list.getItems().setAll(newJourneys == null ? List.of() : newJourneys);
+            // After items are set, try to select the closest one using the current departure time.
+            Platform.runLater(() -> {
+                if (depTimeO != null && depTimeO.getValue() != null) {
+                    selectClosest(list, depTimeO.getValue());
+                } else if (!list.getItems().isEmpty()) {
+                    // Fallback if time is unexpectedly null but list is not empty
+                    // For example, select the first journey:
+                    // list.getSelectionModel().selectFirst();
+                    // list.scrollTo(0);
+                }
+            });
         });
 
-        /* Mettre à jour la sélection si l'heure change */
-        depTimeO.addListener((o, ov, nv) -> selectClosest(list, nv));
+        // Handle initial state if journeysO already has a value when SummaryUI is created.
+        // The listener above will handle subsequent changes.
+        if (journeysO.getValue() != null) {
+            list.getItems().setAll(journeysO.getValue());
+            Platform.runLater(() -> {
+                if (depTimeO != null && depTimeO.getValue() != null) {
+                    selectClosest(list, depTimeO.getValue());
+                } else if (!list.getItems().isEmpty()){
+                    // list.getSelectionModel().selectFirst();
+                    // list.scrollTo(0);
+                }
+            });
+        }
+
+        /* The depTimeO.addListener that previously called selectClosest is removed.
+           Changes in depTimeO will trigger journeysO re-evaluation,
+           and the journeysO.addListener above will handle the selection. */
 
         /* Garder l'élément sélectionné centré lors du défilement manuel */
         list.getSelectionModel().selectedIndexProperty().addListener((obs, oldVal, newVal) -> {
