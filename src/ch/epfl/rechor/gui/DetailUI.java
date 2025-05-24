@@ -39,7 +39,6 @@ import java.util.ArrayList;
  * Fournit une méthode pour obtenir la racine de l'interface graphique.
  *
  * @author Eliot Gugler
- * @author Anas Bergui
  */
 public record DetailUI(Node rootNode) {
     /**
@@ -98,7 +97,13 @@ public record DetailUI(Node rootNode) {
         scrollPane.setVisible(observableValue.getValue() != null);
 
         // Initialise les boutons "Carte" et "Calendrier"
-        mapButton.setOnAction(e -> openURL(observableValue.getValue()));
+        mapButton.setOnAction(e -> {
+            try {
+                openURL(observableValue.getValue());
+            } catch (IOException | URISyntaxException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
         calendirerButton.setOnAction(e -> saveFile(observableValue.getValue()));
 
         // Initialise l'affichage une première fois
@@ -110,7 +115,13 @@ public record DetailUI(Node rootNode) {
         observableValue.addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
                 journeyGrid(legsGrid, annotationsPane, newVal);
-                mapButton.setOnAction(e -> openURL(observableValue.getValue()));
+                mapButton.setOnAction(e -> {
+                    try {
+                        openURL(observableValue.getValue());
+                    } catch (IOException | URISyntaxException ex) {
+                        throw new RuntimeException(ex);
+                    }
+                });
                 calendirerButton.setOnAction(e -> saveFile(observableValue.getValue()));
                 noJourneyBox.setVisible(newVal == null);
                 scrollPane.setVisible(newVal != null);
@@ -295,14 +306,11 @@ public record DetailUI(Node rootNode) {
      * @throws IOException        Si une erreur se produit lors de la conversion du trajet en GeoJSON ou lors de l'ouverture de l'URL.
      * @throws URISyntaxException Si l'URL générée est mal formée.
      */
-    private static void openURL(Journey journey) {
-        try {
+    private static void openURL(Journey journey) throws IOException, URISyntaxException {
             // Convertit le trajet en format GeoJSON pour l'ouvrir dans l'URL donnée
             String geoJson = JourneyGeoJsonConverter.toGeoJson(journey);
             URI uri = new URI("https", "umap.osm.ch", "/fr/map", "data=" + geoJson, null);
             Desktop.getDesktop().browse(uri);
-        } catch (IOException | URISyntaxException e) {
-        }
     }
 
     /**

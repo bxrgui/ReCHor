@@ -1,139 +1,123 @@
 package ch.epfl.rechor.journey;
 
 import ch.epfl.rechor.Bits32_24_8;
+import ch.epfl.rechor.journey.PackedCriteria;
 import ch.epfl.rechor.PackedRange;
 import ch.epfl.rechor.timetable.Connections;
 import ch.epfl.rechor.timetable.TimeTable;
 import ch.epfl.rechor.timetable.Transfers;
 
 import java.time.LocalDate;
-import java.util.concurrent.*;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.NoSuchElementException;
+import java.util.Set;
 
 /**
- * Version optimisée de Router utilisant parallélisation et structures concurrentes
- * pour accélérer l'algorithme CSA (Connection Scan Algorithm).
+ * Implémente l'algorithme CSA (Connection Scan Algorithm) pour la recherche de voyages optimaux.
+ * Cette classe permet de calculer un profil contenant toutes les frontières de Pareto
+ * des voyages optimaux menant à une gare d'arrivée donnée, à une date donnée.
+ *
+ * @author Anas Bergui
  */
-public class Router {
-    private final TimeTable timetable;
-    private final Transfers moves;
+public record Router(TimeTable timetable) {
 
-    public Router(TimeTable timetable) {
-        this.timetable = timetable;
-        this.moves = timetable.transfers();
-    }
-
+    /**
+     * Calcule un profil contenant les voyages optimaux menant à la gare d'arrivée donnée,
+     * à la date donnée.
+     *
+     * @param departureDate la date du voyage
+     * @param arrStationId  l'identifiant de la gare d'arrivée
+     * @return le profil contenant les voyages optimaux
+     */
     public Profile profile(LocalDate departureDate, int arrStationId) {
+
+        Profile.Builder prof = new Profile.Builder(timetable, departureDate, arrStationId);
         Connections links = timetable.connectionsFor(departureDate);
-        int max = links.size();
-        Profile.Builder globalBuilder = new Profile.Builder(timetable, departureDate, arrStationId);
+        Transfers moves = timetable.transfers();
 
-        // Concurrent maps for thread-safe accumulation
-        ConcurrentMap<Integer, ParetoFront.Builder> stationMap = new ConcurrentHashMap<>();
-        ConcurrentMap<Integer, ParetoFront.Builder> tripMap = new ConcurrentHashMap<>();
 
-        int numThreads = Runtime.getRuntime().availableProcessors();
-        ExecutorService executor = Executors.newFixedThreadPool(numThreads);
-        int chunk = (max + numThreads - 1) / numThreads;
-        CountDownLatch latch = new CountDownLatch(numThreads);
+        // --- balayage croissant (identique à l'algorithme d'origine) -----------
+        for (int id = 0, max = links.size(); id < max; ++id) {
 
-        for (int t = 0; t < numThreads; t++) {
-            final int start = t * chunk;
-            final int end = Math.min(start + chunk, max);
+            /*  ------------  Préparation de la nouvelle frontière  ------------ */
+            ParetoFront.Builder frontier = new ParetoFront.Builder();
 
-            executor.submit(() -> {
-                Profile.Builder localProf = new Profile.Builder(timetable, departureDate, arrStationId);
-                ConcurrentMap<Integer, ParetoFront.Builder> localStation = new ConcurrentHashMap<>();
-                ConcurrentMap<Integer, ParetoFront.Builder> localTrip = new ConcurrentHashMap<>();
+            int arrStopStation = timetable.stationId(links.arrStopId(id));
+            int depStopStation = timetable.stationId(links.depStopId(id));
 
-                for (int id = start; id < end; id++) {
-                    ParetoFront.Builder frontier = new ParetoFront.Builder();
+            /*  1)Marcher de l'arrivée de la connexion jusqu'à la destination  */
+            int rangeToDest = moves.arrivingAt(arrStationId);
+            for (int t = PackedRange.startInclusive(rangeToDest),
+                 end = PackedRange.endExclusive(rangeToDest);
+                 t < end; ++t) {
 
-                    int arrStopStation = timetable.stationId(links.arrStopId(id));
-                    int depStopStation = timetable.stationId(links.depStopId(id));
-
-                    // 1) marche vers la destination
-                    int rangeToDest = moves.arrivingAt(arrStationId);
-                    for (int r = PackedRange.startInclusive(rangeToDest), re = PackedRange.endExclusive(rangeToDest); r < re; r++) {
-                        if (moves.depStationId(r) == arrStopStation) {
-                            frontier.add(links.arrMins(id) + moves.minutes(r), 0,
-                                    Bits32_24_8.pack(id, 0));
-                            break;
-                        }
-                    }
-
-                    // 2) même trip
-                    ParetoFront.Builder same = localTrip.get(links.tripId(id));
-                    if (same != null) frontier.addAll(same);
-
-                    // 3) changement au station
-                    ParetoFront.Builder atStat = localStation.get(arrStopStation);
-                    if (atStat != null) {
-                        int arrTime = links.arrMins(id);
-                        int finalId = id;
-                        atStat.forEach(tuple -> {
-                            if (PackedCriteria.depMins(tuple) >= arrTime) {
-                                frontier.add(PackedCriteria.arrMins(tuple),
-                                        PackedCriteria.changes(tuple) + 1,
-                                        Bits32_24_8.pack(finalId, 0));
-                            }
-                        });
-                    }
-
-                    // enregistrer sur trip local
-                    localTrip.merge(links.tripId(id), frontier,
-                            (oldF, newF) -> {
-                                oldF.addAll(newF);
-                                return oldF;
-                            });
-
-                    // propager vers gares amont local
-                    int rangeToDep = moves.arrivingAt(depStopStation);
-                    for (int r = PackedRange.startInclusive(rangeToDep), re = PackedRange.endExclusive(rangeToDep); r < re; r++) {
-                        int origin = moves.depStationId(r);
-                        int newDep = links.depMins(id) - moves.minutes(r);
-
-                        int finalId1 = id;
-                        frontier.forEach(tuple -> {
-                            int lastCnx = Bits32_24_8.unpack24(PackedCriteria.payload(tuple));
-                            int hops = links.tripPos(lastCnx) - links.tripPos(finalId1);
-                            int packed = Bits32_24_8.pack(finalId1, hops);
-                            long upd = PackedCriteria.withDepMins(
-                                    PackedCriteria.withPayload(tuple, packed), newDep);
-
-                            localStation.compute(origin, (k, builder) -> {
-                                if (builder == null) builder = new ParetoFront.Builder();
-                                builder.add(upd);
-                                return builder;
-                            });
-                        });
-                    }
+                if (moves.depStationId(t) == arrStopStation) {
+                    int walkTime = moves.minutes(t);
+                    frontier.add(links.arrMins(id) + walkTime,           // heure d'arrivée finale
+                            0,                                              // 0 changement supplémentaire
+                            Bits32_24_8.pack(id, 0));                       // payload
+                    break; // inutile de regarder d'autres transferts, dominés
                 }
-                // fusion locale vers global
-                localStation.forEach((k, v) -> stationMap.merge(k, v,
-                        (oldV, newV) -> {
-                            oldV.addAll(newV);
-                            return oldV;
-                        }));
-                localTrip.forEach((k, v) -> tripMap.merge(k, v,
-                        (oldV, newV) -> {
-                            oldV.addAll(newV);
-                            return oldV;
-                        }));
-                latch.countDown();
-            });
-        }
-        try {
-            latch.await();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        } finally {
-            executor.shutdown();
-        }
+            }
 
-        // construction finale du Profile
-        stationMap.forEach(globalBuilder::setForStation);
-        tripMap.forEach(globalBuilder::setForTrip);
+            /*  2)Poursuivre dans le même véhicule (même trip)                 */
+            ParetoFront.Builder onSameTrip = prof.forTrip(links.tripId(id));
+            if (onSameTrip != null) frontier.addAll(onSameTrip);
 
-        return globalBuilder.build();
+            /*  3)Changement de véhicule à la gare d'arrivée                   */
+            ParetoFront.Builder atStation = prof.forStation(arrStopStation);
+            if (atStation != null) {
+                final int arrTime = links.arrMins(id);
+                int finalId = id;
+                atStation.forEach(tuple -> {
+                    if (PackedCriteria.depMins(tuple) >= arrTime) {
+                        frontier.add(PackedCriteria.arrMins(tuple),
+                                PackedCriteria.changes(tuple) + 1,
+                                Bits32_24_8.pack(finalId, 0));
+                    }
+                });
+            }
+
+            /*  --------  Enregistrement sur le trip courant  -------- */
+            ParetoFront.Builder tripHolder = prof.forTrip(links.tripId(id));
+            if (tripHolder == null) {
+                prof.setForTrip(links.tripId(id), frontier);
+            } else {
+                tripHolder.addAll(frontier);
+            }
+
+            /*  --------  Propagation vers les gares en amont  -------- */
+            int rangeToDep = moves.arrivingAt(depStopStation);
+            for (int t = PackedRange.startInclusive(rangeToDep),
+                 end = PackedRange.endExclusive(rangeToDep);
+                 t < end; ++t) {
+
+                int originStation = moves.depStationId(t);
+                int newDepMin = links.depMins(id) - moves.minutes(t);
+
+                int finalId1 = id;
+                frontier.forEach(tuple -> {
+                    int lastCnx = Bits32_24_8.unpack24(PackedCriteria.payload(tuple));
+                    int hops = links.tripPos(lastCnx) - links.tripPos(finalId1);
+                    int newData = Bits32_24_8.pack(finalId1, hops);
+
+                    long updated = PackedCriteria.withDepMins(
+                            PackedCriteria.withPayload(tuple, newData),
+                            newDepMin);
+
+                    ParetoFront.Builder originFront = prof.forStation(originStation);
+                    if (originFront == null) {
+                        prof.setForStation(originStation,
+                                new ParetoFront.Builder().add(updated));
+                    } else {
+                        originFront.add(updated);
+                    }
+                });
+            }
+        }
+        return prof.build();
     }
+
+
 }
