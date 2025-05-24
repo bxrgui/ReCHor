@@ -1,6 +1,7 @@
 package ch.epfl.rechor.timetable.mapped;
 
 import ch.epfl.rechor.timetable.*;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
@@ -24,7 +25,6 @@ import java.util.List;
  * @param platforms      les voies/quais indexés de l'horaire
  * @param routes         les lignes indexées de l'horaire
  * @param transfers      les changements indexés de l'horaire
- *
  * @author Anas Bergui
  */
 public record FileTimeTable(Path directory, List<String> stringTable, Stations stations, StationAliases stationAliases,
@@ -34,6 +34,7 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
      * Retourne une nouvelle instance de FileTimeTable dont les données aplaties ont été obtenues à partir des fichiers
      * se trouvant dans le dossier dont le chemin d'accès est donné, en faisant l'hypothèse que ce dossier est organisé
      * de la même manière que le dossier timetable de l'archive fournie en exemple
+     *
      * @param directory le chemin d'accès vers le dossier timetable
      * @return une nouvelle instance de FileTimeTable dont les données aplaties ont été obtenues à partir des fichiers
      * se trouvant dans le dossier dont le chemin d'accès est donné
@@ -53,15 +54,16 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
         ByteBuffer stationsBuffer = mapFile(stationsPath);
         ByteBuffer stationAliasesBuffer = mapFile(stationAliasesPath);
         ByteBuffer platformsBuffer = mapFile(platformsPath);
-        ByteBuffer routesBuffer = mapFile(routesPath);ByteBuffer transfersBuffer = mapFile(transfersPath);
+        ByteBuffer routesBuffer = mapFile(routesPath);
+        ByteBuffer transfersBuffer = mapFile(transfersPath);
 
-        Stations stations = new BufferedStations(stringTable,stationsBuffer);
-        StationAliases stationAliases = new BufferedStationAliases(stringTable,stationAliasesBuffer);
+        Stations stations = new BufferedStations(stringTable, stationsBuffer);
+        StationAliases stationAliases = new BufferedStationAliases(stringTable, stationAliasesBuffer);
         Platforms platforms = new BufferedPlatforms(stringTable, platformsBuffer);
         Routes routes = new BufferedRoutes(stringTable, routesBuffer);
         Transfers transfers = new BufferedTransfers(transfersBuffer);
 
-        return new FileTimeTable(directory,stringTable,stations,stationAliases,platforms,routes,transfers);
+        return new FileTimeTable(directory, stringTable, stations, stationAliases, platforms, routes, transfers);
     }
 
     /**
@@ -73,12 +75,13 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
      */
     private static ByteBuffer mapFile(Path file) throws IOException {
         try (FileChannel fc = FileChannel.open(file, StandardOpenOption.READ)) {
-            return fc.map(FileChannel.MapMode.READ_ONLY,0,fc.size());
+            return fc.map(FileChannel.MapMode.READ_ONLY, 0, fc.size());
         }
     }
 
     /**
      * Retourne les gares indexées de l'horaire
+     *
      * @return les gares indexées de l'horaire
      */
     public Stations stations() {
@@ -87,6 +90,7 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
 
     /**
      * Retourne les noms alternatifs indexés des gares de l'horaire
+     *
      * @return les noms alternatifs indexés des gares de l'horaire
      */
     public StationAliases stationAliases() {
@@ -95,30 +99,34 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
 
     /**
      * Retourne les voies/quais indexées de l'horaire
+     *
      * @return les voies/quais indexées de l'horaire
      */
     public Platforms platforms() {
         return this.platforms;
-    };
+    }
 
     /**
      * Retourne les lignes indexées de l'horaire
+     *
      * @return les lignes indexées de l'horaire
      */
     public Routes routes() {
         return this.routes;
-    };
+    }
 
     /**
      * Retourne les changements indexés de l'horaire
+     *
      * @return les changements indexés de l'horaire
      */
     public Transfers transfers() {
         return this.transfers;
-    };
+    }
 
     /**
      * Retourne les courses indexées de l'horaire actives le jour donné
+     *
      * @param date du jour
      * @return les courses indexées de l'horaire actives le jour donné
      */
@@ -126,17 +134,18 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
         Path tripsPath = directory.resolve(date.toString()).resolve("trips.bin");
         try {
             ByteBuffer buffer = mapFile(tripsPath);
-            return (buffer != null) ? new BufferedTrips(stringTable,buffer) : null;
+            return (buffer != null) ? new BufferedTrips(stringTable, buffer) : null;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-    };
+    }
 
     /**
      * Retourne les liaisons indexées de l'horaire actives le jour donné
+     *
      * @param date le jour
-     * @throws UncheckedIOException si une erreur d'entrée/sortie se produit lors de la lecture des fichiers.
      * @return les liaisons indexées de l'horaire actives le jour donné
+     * @throws UncheckedIOException si une erreur d'entrée/sortie se produit lors de la lecture des fichiers.
      */
     public Connections connectionsFor(LocalDate date) {
         Path datePath = directory.resolve(date.toString());
@@ -147,9 +156,10 @@ public record FileTimeTable(Path directory, List<String> stringTable, Stations s
             ByteBuffer connectionsBuffer = mapFile(connectionsPath);
             ByteBuffer connectionsSuccBuffer = mapFile(connectionsSuccPath);
 
-            return new BufferedConnections(connectionsBuffer,connectionsSuccBuffer);
+            return new BufferedConnections(connectionsBuffer, connectionsSuccBuffer);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-    };
+    }
+
 }

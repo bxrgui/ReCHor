@@ -1,6 +1,7 @@
 package ch.epfl.rechor.timetable.mapped;
 
 import ch.epfl.rechor.Preconditions;
+
 import java.util.Objects;
 
 /**
@@ -17,7 +18,8 @@ public class Structure {
     /**
      * Construit une nouvelle structure à partir des champs donnés.
      * Les champs doivent être fournis dans l'ordre croissant de leur indice.
-     * @param fields les champs constituant la structure 
+     *
+     * @param fields les champs constituant la structure
      */
     public Structure(Field... fields) {
         for (int i = 0; i < fields.length; i++) {
@@ -39,7 +41,19 @@ public class Structure {
     }
 
     /**
+     * Retourne une instance de Field avec les attributs donnés
+     *
+     * @param index l'index du champ dans la structure
+     * @param type  type du champ
+     * @return un Field avec les attributs donnés
+     */
+    public static Field field(int index, FieldType type) {
+        return new Field(index, type);
+    }
+
+    /**
      * Retourne la taille totale, en octets, de la structure
+     *
      * @return la taille totale, en octets, de la structure
      */
     public int totalSize() {
@@ -49,7 +63,8 @@ public class Structure {
     /**
      * Retourne l'index, dans le tableau d'octets contenant les données aplaties, du premier octet du champ d'index
      * fieldIndex de l'élément d'index elementIndex
-     * @param fieldIndex index du champs en question
+     *
+     * @param fieldIndex   index du champs en question
      * @param elementIndex index de l'élement en question
      * @return l'index, dans le tableau d'octets contenant les données aplaties du premier octet du champ d'index
      * fieldIndex
@@ -62,24 +77,14 @@ public class Structure {
      * Représente les trois types de champs possibles
      */
     public enum FieldType {
-        U8,U16,S32
+        U8, U16, S32
     }
-
-    /**
-     * Retourne une instance de Field avec les attributs donnés
-     * @param index l'index du champ dans la structure
-     * @param type type du champ
-     * @return un Field avec les attributs donnés
-     */
-    public static Field field(int index, FieldType type) {
-        return new Field(index,type);
-    }
-
 
     /**
      * Représente un champ
+     *
      * @param index l'index du champ dans la structure
-     * @param type type du champ
+     * @param type  type du champ
      */
     public record Field(int index, FieldType type) {
         public Field {

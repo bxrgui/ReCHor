@@ -5,62 +5,55 @@ import ch.epfl.rechor.journey.Journey;
 import ch.epfl.rechor.journey.Journey.Leg;
 import ch.epfl.rechor.journey.JourneyGeoJsonConverter;
 import ch.epfl.rechor.journey.JourneyIcalConverter;
-
-import java.awt.*;
-import java.io.File;
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.util.ArrayList;
-
 import javafx.application.Platform;
-import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
-import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TitledPane;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Text;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
+import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
-import javafx.scene.control.ScrollPane;
+
+import java.awt.*;
+import java.io.File;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
 
 
 /**
- * Enregistrement permetant de créer une interface graphique pour afficher les détails d'un voyage sélectionné,
- * permettant de consulter une vue détaillée avec les noms des arrêts ainsi que les dates et heures des différentes
- * étapes du voyage, aux différentes gares, afin de se rendre d'une gare à une autre selon le trajet détaillé.
- * 
+ * Interface représentant l'interface utilisateur détaillée pour afficher les informations d'un voyage.
+ * Fournit une méthode pour obtenir la racine de l'interface graphique.
+ *
  * @author Eliot Gugler
  */
 public interface DetailUI {
-    Node rootNode();
-
     /**
      * Crée le graphe de scène et retourne une instance de DetailUI contenant une référence à sa racine.
      * Cette méthode permet de construire et d'initialiser l'interface graphique pour afficher les détails
-     * d'un voyage sélectionné, en fonction des données fournies par {observableValue.
-     * 
-     * @param observableValue L'objet ObservableValue contenant les informations du voyage à afficher. 
-     * 
+     * d'un voyage sélectionné, en fonction des données fournies par {observableValue}.
+     *
+     * @param observableValue L'objet ObservableValue contenant les informations du voyage à afficher.
      * @return Une instance de DetailUI avec la racine de l'interface graphique.
      */
     static DetailUI create(ObservableValue<Journey> observableValue) {
         // Racine à laquelle on lie la feuille CSS
         StackPane root = new StackPane();
-        root.getStylesheets().add(DetailUI.class.getResource("/detail.css").toExternalForm());
+        String css = Paths.get("resources", "detail.css").toUri().toString();
+        root.getStylesheets().add(css);
         root.setId("detail");
 
         // VBox pour "Aucun voyage"
@@ -92,7 +85,7 @@ public interface DetailUI {
         VBox contentVBox = new VBox(legsAnnotations, button);
         VBox.setVgrow(legsAnnotations, Priority.ALWAYS);
 
-        // ScrollPane pour défiler  
+        // ScrollPane pour défiler
         ScrollPane scrollPane = new ScrollPane(new StackPane(contentVBox));
         scrollPane.setFitToWidth(true);
 
@@ -101,7 +94,7 @@ public interface DetailUI {
 
         // Change la visibilité en fonction de si un voyage est sélectionné ou non
         noJourneyBox.setVisible(observableValue.getValue() == null);
-        scrollPane.setVisible(observableValue.getValue() != null);  
+        scrollPane.setVisible(observableValue.getValue() != null);
 
         // Initialise les boutons "Carte" et "Calendrier"
         mapButton.setOnAction(e -> openURL(observableValue.getValue()));
@@ -113,13 +106,13 @@ public interface DetailUI {
         }
 
         // Met à jour lors d'un changement de trajet sélectionné
-        observableValue.addListener((obs, oldVal, newVal) -> { 
+        observableValue.addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
                 journeyGrid(legsGrid, annotationsPane, newVal);
                 mapButton.setOnAction(e -> openURL(observableValue.getValue()));
                 calendirerButton.setOnAction(e -> saveFile(observableValue.getValue()));
                 noJourneyBox.setVisible(newVal == null);
-                scrollPane.setVisible(newVal != null); 
+                scrollPane.setVisible(newVal != null);
             }
         });
 
@@ -128,18 +121,21 @@ public interface DetailUI {
 
     /**
      * Crée une grille affichant les différentes étapes du voyage, y compris les informations sur les trajets,
-     * les arrêts, les horaires et les annotations visuelles,
-     * 
-     * Cette méthode prend en charge l'ajout des informations relatives à chaque segment du voyage 
-     * dans un GridPane, et met à jour un Pane pour afficher des annotations visuelles comme des lignes 
+     * les arrêts, les horaires et les annotations visuelles.
+     * <p>
+     * Cette méthode prend en charge l'ajout des informations relatives à chaque segment du voyage
+     * dans un GridPane, et met à jour un Pane pour afficher des annotations visuelles comme des lignes
      * reliant les différents arrêts de transport.
-     * 
-     * @param legsGrid Le GridPane dans lequel les informations des différentes étapes du voyage sont ajoutées.
+     *
+     * @param legsGrid        Le GridPane dans lequel les informations des différentes étapes du voyage sont ajoutées.
      * @param annotationsPane Le Pane qui contient les annotations visuelles, telles que les lignes reliant les arrêts.
-     * @param journey Le voyage dont les étapes et les informations doivent être affichées dans la grille.
+     * @param journey         Le voyage dont les étapes et les informations doivent être affichées dans la grille.
      */
     private static void journeyGrid(GridPane legsGrid, Pane annotationsPane, Journey journey) {
+        // Nettoyer les conteneurs avant d'ajouter les nouveaux éléments
         annotationsPane.getChildren().clear();
+        legsGrid.getChildren().clear();  // Ajout de cette ligne pour nettoyer la grille
+
         int ligne = 0;
         ArrayList<Circle> circles = new ArrayList<>();
 
@@ -153,11 +149,11 @@ public interface DetailUI {
                 GridPane.setConstraints(text, 2, ligne);
                 legsGrid.getChildren().add(text);
                 ligne++;
-            } 
-            
+            }
+
             // On ajoute le texte du déplacement en transport
             else if (leg instanceof Journey.Leg.Transport transport) {
-                
+
                 // Texte pour le temps de départ, la station et la voie de départ
                 Text depTime = new Text(FormatterFr.formatTime(transport.depTime()));
                 Text depStop = new Text(transport.depStop().name());
@@ -166,7 +162,7 @@ public interface DetailUI {
                 // Attribue des styles selon la feuille CSS
                 depTime.getStyleClass().add("departure");
                 depPlatform.getStyleClass().add("departure");
-                
+
                 // Cercle pour annotations
                 Circle depCircle = new Circle(3, Color.BLACK);
 
@@ -199,8 +195,7 @@ public interface DetailUI {
                     legsGrid.getChildren().add(stopsPane);
                     GridPane.setRowSpan(image, 2);
                     ligne += 3;
-                } 
-                else {
+                } else {
                     // S'il n'y en a pas, on laisse juste vide
                     ligne += 2;
                 }
@@ -219,7 +214,7 @@ public interface DetailUI {
                 legsGrid.getChildren().addAll(arrTime, arrCircle, arrStop, arrPlatform);
 
                 // Garde en mémoire tous les cercles noirs pour les lignes d'annotations
-                circles.add(arrCircle); 
+                circles.add(arrCircle);
                 circles.add(depCircle);
                 ligne++;
             }
@@ -265,9 +260,9 @@ public interface DetailUI {
      * Crée un élément dépliable affichant les arrêts intermédiaires d'un trajet en transport.
      * L'élément dépliable permet de visualiser les informations concernant chaque arrêt intermédiaire,
      * notamment les heures de départ et d'arrivée, ainsi que le nom de la station correspondante.
-     * 
+     * <p>
      * Un titre est ajouté à l'élément dépliable indiquant le nombre d'arrêts intermédiaires et la durée totale du trajet.
-     * 
+     *
      * @param transport Le trajet en transport contenant les arrêts intermédiaires.
      * @return Un TitledPane contenant une liste des arrêts intermédiaires et un titre.
      */
@@ -275,19 +270,18 @@ public interface DetailUI {
         VBox vbox = new VBox();
         // Création du texte des arrêts intermédiaires pour les éléments dépliants
         for (Leg.IntermediateStop stop : transport.intermediateStops()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append(FormatterFr.formatTime(stop.depTime()))
-                    .append(" ")
-                    .append(FormatterFr.formatTime(stop.arrTime()))
-                    .append(" ")
-                    .append(stop.stop().name());
+            String sb = FormatterFr.formatTime(stop.depTime()) +
+                    " " +
+                    FormatterFr.formatTime(stop.arrTime()) +
+                    " " +
+                    stop.stop().name();
 
-            vbox.getChildren().add(new Text(sb.toString()));
+            vbox.getChildren().add(new Text(sb));
         }
 
-         // Titre de l'élément dépliant
+        // Titre de l'élément dépliant
         TitledPane pane = new TitledPane(transport.intermediateStops().size() + " arrêts, " + FormatterFr.formatDuration(transport.duration()), vbox);
-        pane.setExpanded(false);  
+        pane.setExpanded(false);
         return pane;
     }
 
@@ -295,16 +289,16 @@ public interface DetailUI {
      * Ouvre une URL permettant de visualiser le tracé du trajet sélectionné sur une carte en ligne.
      * La méthode génère un fichier GeoJSON représentant le trajet et crée une URL pour l'afficher
      * sur la plateforme Umap (OpenStreetMap), permettant ainsi de visualiser le parcours du voyage.
-     * 
+     *
      * @param journey L'objet Journey représentant le voyage dont le tracé doit être affiché.
-     * @throws IOException Si une erreur se produit lors de la conversion du trajet en GeoJSON ou lors de l'ouverture de l'URL.
+     * @throws IOException        Si une erreur se produit lors de la conversion du trajet en GeoJSON ou lors de l'ouverture de l'URL.
      * @throws URISyntaxException Si l'URL générée est mal formée.
      */
     private static void openURL(Journey journey) {
         try {
             // Convertit le trajet en format GeoJSON pour l'ouvrir dans l'URL donnée
-            String geoJson = JourneyGeoJsonConverter.toGeoJson(journey); 
-            URI uri = new URI( "https", "umap.osm.ch", "/fr/map",  "data=" + geoJson, null);
+            String geoJson = JourneyGeoJsonConverter.toGeoJson(journey);
+            URI uri = new URI("https", "umap.osm.ch", "/fr/map", "data=" + geoJson, null);
             Desktop.getDesktop().browse(uri);
         } catch (IOException | URISyntaxException e) {
         }
@@ -314,10 +308,10 @@ public interface DetailUI {
      * Sauvegarde les informations du trajet sélectionné dans un fichier au format iCalendar (.ics).
      * La méthode convertit le trajet en format iCalendar et ouvre une boîte de dialogue pour permettre à
      * l'utilisateur de choisir un emplacement de sauvegarde pour le fichier.
-     * 
+     * <p>
      * Le nom du fichier est généré en fonction de la date de départ du trajet, et le format .ics est appliqué.
      * Si l'utilisateur choisit un emplacement et valide, le fichier est enregistré avec les informations du voyage.
-     * 
+     *
      * @param journey L'objet Journey représentant le trajet à sauvegarder dans le fichier iCalendar.
      */
     private static void saveFile(Journey journey) {
@@ -325,24 +319,31 @@ public interface DetailUI {
         String iCalendar = JourneyIcalConverter.toIcalendar(journey);
 
         // Création du fichier avec la date
-        FileChooser fileChooser = new FileChooser(); 
+        FileChooser fileChooser = new FileChooser();
         String date = journey.legs().get(0).depTime().toLocalDate().toString();
 
-       // Définition du format du fichier
+        // Définition du format du fichier
         fileChooser.setInitialFileName("voyage_" + date + ".ics");
         fileChooser.getExtensionFilters().add(
-            new FileChooser.ExtensionFilter("Fichiers iCalendar (*.ics)", "*.ics")
+                new FileChooser.ExtensionFilter("Fichiers iCalendar (*.ics)", "*.ics")
         );
 
         // Enregistrement du fichier via la boîte de dialogue
         File file = fileChooser.showSaveDialog(null);
         if (file != null) {
-            try { 
+            try {
                 Files.writeString(file.toPath(), iCalendar, StandardCharsets.UTF_8);
-            } catch (IOException e) { 
+            } catch (IOException e) {
             }
         }
-    } 
+    }
+
+    /**
+     * Retourne le nœud racine de l'interface graphique.
+     *
+     * @return Le nœud racine de l'interface graphique.
+     */
+    Node rootNode();
 
 }
 

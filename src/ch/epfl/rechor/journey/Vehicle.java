@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Représente différents types de véhicules de transport public
- * 
+ *
  * @author Eliot Gugler
  */
 public enum Vehicle {
@@ -18,7 +18,7 @@ public enum Vehicle {
 
     /**
      * Liste immuable de tous les véhicules énuméré.
-     * 
+     *
      * @return la liste de tous les véhicules
      */
     public static final List<Vehicle> ALL = List.of(Vehicle.values());

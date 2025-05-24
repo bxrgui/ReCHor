@@ -13,14 +13,14 @@ import java.util.stream.Stream;
 
 /**
  * Représente un index de noms d'arrêts permettant des recherches approximatives.
- * 
+ *
  * Cette classe immuable permet d'effectuer des recherches floues ou partielles
  * parmi une liste d'arrêts, en tenant compte des noms alternatifs. Les résultats
  * sont triés par pertinence décroissante et limités à un nombre maximal spécifié.
- * 
+ *
  * Les noms alternatifs sont transparents pour l'utilisateur, mais seuls
  * les noms principaux apparaissent dans la liste de résultats.
- * 
+ *
  * @author Eliot Gugler
  */
 public class StopIndex {
@@ -30,12 +30,12 @@ public class StopIndex {
 
     // table pour le regex
     private static final Map<Character, String> EQUIVALENCES = Map.of(
-    'a', "[aáàâä]",
-    'e', "[eéèêë]",
-    'i', "[iíìîï]",
-    'o', "[oóòôö]",
-    'u', "[uúùûü]",
-    'c', "[cç]"
+            'a', "[aáàâä]",
+            'e', "[eéèêë]",
+            'i', "[iíìîï]",
+            'o', "[oóòôö]",
+            'u', "[uúùûü]",
+            'c', "[cç]"
     );
 
     /**
@@ -49,7 +49,7 @@ public class StopIndex {
         this.name = List.copyOf(name);
         this.altName = Map.copyOf(altName);
     }
-    
+
     /**
      * Retourne la liste des noms d'arrêts correspondant à une requête donnée,
      * triés par pertinence décroissante et sans doublons.
@@ -66,7 +66,7 @@ public class StopIndex {
         if (query == null){
             throw new NullPointerException();
         }
-        
+
         if ( maxStation < 0){
             throw new IndexOutOfBoundsException();
         }
@@ -74,46 +74,46 @@ public class StopIndex {
         if (query.isBlank()){
             return List.of();
         }
-        
+
 
         // Index binaire pour la méthode Pattern
-        int flags = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE; 
+        int flags = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
 
         // Sépare un mot en une liste délimitée par ses espaces
         String[] subQuery = query.trim().split("\\s+");
-        
+
         // Utilisation d'un Stream pour effectuer la recherche
         return  Stream.concat(name.stream(), altName.keySet().stream())
-            // Évite les doublons
-            .distinct()
-            // Filtre les noms selon les critères de recherche
-            .filter( (nom) -> {
-                // Compare si tous les éléments du mot séparé sont équivalents au nom recherché
-                return  Arrays.stream(subQuery).allMatch((sq) ->{
-                    // Transforme la partie du mot itéré pour ignorer la sensibilité aux caractères spéciaux
-                    Pattern pattern = Pattern.compile(patternAccent(sq), flags);
-                    // Vérifie si une partie du mot recherché est équivalente au nom des stations
-                    return pattern.matcher(nom).find();
-                });
-            })
-            // Transformation en Map pour le score, avec utilisation d'une LinkedHashMap pour conserver l'ordre d'insertion
-            .collect(Collectors.toMap(nom -> nom, nom -> Score(subQuery, nom), (a, b) -> a, LinkedHashMap::new))
-            // Trie des noms en fonction du score
-            .entrySet().stream()
-            .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
-            .map(Map.Entry::getKey)
-            .map(nom -> { 
-                // Si le nom est dans altName, remplace le nom par sa valeur
-                if (altName.containsKey(nom)) {
-                    return altName.get(nom); 
-                }
-                return nom;  
-            })
-            .distinct()
-            //limit selon le nombre de station recherché
-            .limit(maxStation)
-            // renvoie sous forme de list
-            .collect(Collectors.toList());
+                // Évite les doublons
+                .distinct()
+                // Filtre les noms selon les critères de recherche
+                .filter( (nom) -> {
+                    // Compare si tous les éléments du mot séparé sont équivalents au nom recherché
+                    return  Arrays.stream(subQuery).allMatch((sq) ->{
+                        // Transforme la partie du mot itéré pour ignorer la sensibilité aux caractères spéciaux
+                        Pattern pattern = Pattern.compile(patternAccent(sq), flags);
+                        // Vérifie si une partie du mot recherché est équivalente au nom des stations
+                        return pattern.matcher(nom).find();
+                    });
+                })
+                // Transformation en Map pour le score, avec utilisation d'une LinkedHashMap pour conserver l'ordre d'insertion
+                .collect(Collectors.toMap(nom -> nom, nom -> Score(subQuery, nom), (a, b) -> a, LinkedHashMap::new))
+                // Trie des noms en fonction du score
+                .entrySet().stream()
+                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+                .map(Map.Entry::getKey)
+                .map(nom -> {
+                    // Si le nom est dans altName, remplace le nom par sa valeur
+                    if (altName.containsKey(nom)) {
+                        return altName.get(nom);
+                    }
+                    return nom;
+                })
+                .distinct()
+                //limit selon le nombre de station recherché
+                .limit(maxStation)
+                // renvoie sous forme de list
+                .collect(Collectors.toList());
     }
 
     /**
@@ -151,14 +151,14 @@ public class StopIndex {
 
             // Vérifie si la sous-requête est à la fin
             if (pattern.matcher(nom).find(nom.length() - querry.length())) {
-                
+
                 score *= 2; // Facteur pour la fin
             }
 
             totalScore += score;
         }
 
-        return totalScore;  
+        return totalScore;
     }
 
     /**

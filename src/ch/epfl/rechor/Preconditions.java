@@ -10,7 +10,8 @@ public final class Preconditions {
     /**
      * Constructeur privé pour empêcher l'instanciation de la classe.
      */
-    private Preconditions() {}
+    private Preconditions() {
+    }
 
     /**
      * Vérifie qu'une condition est vraie ; sinon, lève une exception IllegalArgumentException.
@@ -18,8 +19,8 @@ public final class Preconditions {
      * @param shouldBeTrue condition devant être vraie
      * @throws IllegalArgumentException si la condition est fausse
      */
-    public static void checkArgument(boolean shouldBeTrue){
-        if (!shouldBeTrue){
+    public static void checkArgument(boolean shouldBeTrue) {
+        if (!shouldBeTrue) {
             throw new IllegalArgumentException("Erreur de Preconditions");
         }
     }

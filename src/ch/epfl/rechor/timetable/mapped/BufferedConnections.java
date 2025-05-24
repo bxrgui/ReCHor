@@ -2,6 +2,7 @@ package ch.epfl.rechor.timetable.mapped;
 
 import ch.epfl.rechor.Bits32_24_8;
 import ch.epfl.rechor.timetable.Connections;
+
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 
@@ -11,32 +12,30 @@ import java.nio.IntBuffer;
  * @author Eliot Gugler
  */
 public final class BufferedConnections implements Connections {
-    private final StructuredBuffer buffer; // Liaison
-    private final IntBuffer succBuffer; // Liaison suivante
-
     private final static int DEP_STOP_ID = 0;
     private final static int DEP_MINUTES = 1;
     private final static int ARR_STOP_ID = 2;
     private final static int ARR_MINUTES = 3;
     private final static int TRIP_POS_ID = 4;
-
-    // Définition de la structure 
+    // Définition de la structure
     private static final Structure CONNECTION_STRUCTURE = new Structure(
-        Structure.field(DEP_STOP_ID, Structure.FieldType.U16),
-        Structure.field(DEP_MINUTES, Structure.FieldType.U16),
-        Structure.field(ARR_STOP_ID, Structure.FieldType.U16),
-        Structure.field(ARR_MINUTES, Structure.FieldType.U16),
-        Structure.field(TRIP_POS_ID, Structure.FieldType.S32)
+            Structure.field(DEP_STOP_ID, Structure.FieldType.U16),
+            Structure.field(DEP_MINUTES, Structure.FieldType.U16),
+            Structure.field(ARR_STOP_ID, Structure.FieldType.U16),
+            Structure.field(ARR_MINUTES, Structure.FieldType.U16),
+            Structure.field(TRIP_POS_ID, Structure.FieldType.S32)
     );
+    private final StructuredBuffer buffer; // Liaison
+    private final IntBuffer succBuffer; // Liaison suivante
 
-    
+
     /**
      * Construit une instance de BufferedConnections en utilisant deux buffers pour les liaisons et les liaisons suivantes.
      *
-     * @param buffer Le tableau d'octets contenant les liaisons aplaties
+     * @param buffer     Le tableau d'octets contenant les liaisons aplaties
      * @param succBuffer Le tableau d'octets contenant les liaisons suivantes aplaties
      */
-    public BufferedConnections(ByteBuffer buffer, ByteBuffer succBuffer){
+    public BufferedConnections(ByteBuffer buffer, ByteBuffer succBuffer) {
         this.buffer = new StructuredBuffer(CONNECTION_STRUCTURE, buffer);
         this.succBuffer = succBuffer.asIntBuffer();
     }

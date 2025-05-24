@@ -12,14 +12,15 @@ public class Bits32_24_8 {
     /**
      * Constructeur privé pour empêcher l'instanciation de la classe.
      */
-    private Bits32_24_8() {}
+    private Bits32_24_8() {
+    }
 
     /**
      * Empaquette deux entiers, l'un contenant 24 bits de poids fort et l'autre 8 bits de poids faible,
      * en un seul entier de 32 bits.
      *
      * @param bits24 les 24 bits de poids fort (doit tenir sur max 24 bits)
-     * @param bits8 les 8 bits de poids faible (doit tenir sur max 8 bits)
+     * @param bits8  les 8 bits de poids faible (doit tenir sur max 8 bits)
      * @return un entier 32 bits combinant les 24 bits de poids fort et les 8 bits de poids faible
      * @throws IllegalArgumentException si bits24 dépasse 24 bits ou si bits8 dépasse 8 bits
      */

@@ -5,258 +5,213 @@ import java.util.NoSuchElementException;
 import java.util.function.LongConsumer;
 
 /**
- * Classe utilitaire représentant une frontière de Pareto pour le traitement 
- * de données de voyage compressées sous forme de tuples. 
- * Ces données sont stockées selon des critères d'optimisation 
- * et cette classe en permet l'accès.
- * 
+ * Classe utilitaire représentant une frontière de Pareto pour le traitement
+ * de données de voyage compressées sous forme de tuples.
+ *
  * @author Anas Bergui
  * @author Eliot Gugler
  */
-public class ParetoFront {
-    private final long[] tuples;
+public final class ParetoFront {
     public static final ParetoFront EMPTY = new ParetoFront(new long[0]);
+    private final long[] tuples;
+
 
     /**
-     * Constructeur d'une frontière de Pareto.
-     * 
-     * 
-     * @param tuples Un tableau de longs représentant les tuples associés à l'ensemble de Pareto.
+     * Constructeur privé pour initialiser la frontière de Pareto.
+     *
+     * @param tuples les tuples de la frontière
      */
-    private ParetoFront(long[] tuples){
+    private ParetoFront(long[] tuples) {
         this.tuples = tuples;
     }
 
-
     /**
-     * Retourne la taille de la frontière de Pareto
-     * @return la taille de la frontière de Pareto
+     * Retourne la taille de la frontière de Pareto.
+     *
+     * @return la taille de la frontière
      */
-    public int size(){
+    public int size() {
         return tuples.length;
     }
 
-
     /**
-     * Retourne les critères d'optimisation empaquetés dont l'heure d'arrivée et le nombre de changements sont ceux
-     * donnés
-     * @param arrMins minutes d'arrivée
-     * @param changes nombre de changements
-     * @throws NoSuchElementException si ces critères ne font pas partie de la frontière
-     * @return les critères d'optimisation empaquetés correspondants aux arguments
+     * Retourne le tuple de la frontière de Pareto correspondant aux critères donnés.
+     *
+     * @param arrMins les minutes depuis minuit
+     * @param changes le nombre de changements
+     * @return le tuple correspondant
      */
-    public long get(int arrMins, int changes){
-        for (long tuple: tuples) { 
-            if (PackedCriteria.changes(tuple) == changes && PackedCriteria.arrMins(tuple) == (arrMins)) {
-                return tuple;
+    public long get(int arrMins, int changes) {
+        for (long t : tuples) {
+            if (PackedCriteria.arrMins(t) == arrMins
+                    && PackedCriteria.changes(t) == changes) {
+                return t;
             }
         }
         throw new NoSuchElementException();
     }
 
-
     /**
-     * Appelle la méthode accept de l'action de type LongConsumer donnée avec chacun des critères de la frontière
-     * @param action l'action a effectuer sur chaqu'un des critères
+     * Applique une action à chaque tuple de la frontière de Pareto.
+     *
+     * @param action l'action à appliquer
      */
     public void forEach(LongConsumer action) {
-        Arrays.stream(tuples).forEach(action);
+        for (long t : tuples) action.accept(t);
     }
 
-
     /**
-     * Classe représentant un bâtisseur de frontière de Pareto.
-     * Permet de construire une frontière en ajoutant des tuples tout en respectant les contraintes de dominance.
-     * Cette classe assure l'ajout de nouveaux éléments tout en maintenant l'intégrité de la frontière.
+     * Classe interne pour construire une frontière de Pareto.
      */
-    public static class Builder {
-        private long[] frontiere;  // Tableau de longueurs représentant la frontière de Pareto
-        private int capacity;      // Capacité actuelle de la frontière (nombre maximal d'éléments)
-        private int size;          // Nombre d'éléments actuellement dans la frontière
+    public static final class Builder {
+        private static final int INITIAL_CAPACITY = 2;
+
+        private long[] frontiere;
+        private int size;
 
         /**
-         * Construit un bâtisseur avec une frontière initialement vide.
-         * La capacité initiale de la frontière est de 2 éléments.
+         * Constructeur pour initialiser la frontière de Pareto.
          */
-        public Builder(){
-            frontiere = new long[2]; // Initialisation du tableau de la frontière avec une capacité de 2 éléments
-            capacity = 2;            // Capacité initiale de la frontière
-            size = 0;                // Aucun élément n'a été ajouté au départ
+        public Builder() {
+            frontiere = new long[INITIAL_CAPACITY];
+            size = 0;
         }
 
         /**
-         * Construit un bâtisseur en copiant les attributs d'un autre bâtisseur donné.
-         * Cette méthode crée une nouvelle instance de `Builder` qui est une copie complète de l'instance fournie.
+         * Constructeur pour initialiser la frontière de Pareto.
          *
-         * @param that le bâtisseur à copier, dont la frontière et les attributs sont dupliqués
+         * @param that la frontière de Pareto à copier
          */
-        public Builder(Builder that){
-            this.frontiere = new long[that.frontiere.length]; // Copie du tableau de la frontière
-            System.arraycopy(that.frontiere, 0, frontiere, 0, frontiere.length); // Copie des éléments de la frontière
-            size = that.build().size(); // Copie du nombre d'éléments
-            capacity = that.frontiere.length; // Copie de la capacité actuelle
+        public Builder(Builder that) {
+            this.size = that.size;
+            this.frontiere = Arrays.copyOf(that.frontiere,
+                    that.frontiere.length);
         }
 
-
         /**
-         * Indique si la frontière en cours de construction est vide.
+         * Vérifie si la frontière de Pareto est vide.
          *
          * @return true si la frontière est vide, false sinon
          */
-        public boolean isEmpty(){
+        public boolean isEmpty() {
             return size == 0;
         }
 
-
         /**
-         * Vide la frontière en cours de construction.
+         * Réinitialise et renvoie un nouveau builder comme dans la version corrigée.
          *
-         * @return la frontière en construction
+         * @return le nouveau builder
          */
-        public Builder clear(){
-            Arrays.fill(frontiere, 0);
+        public Builder clear() {
             size = 0;
-            return this;
+            this.frontiere = new long[INITIAL_CAPACITY];
+            return new Builder(this);
         }
 
-
         /**
-         * Ajoute un tuple empaqueté à la frontière en construction.
-         * L'ajout est effectué seulement si le tuple n'est pas dominé 
-         * ou égal à un tuple existant. Les tuples dominés par le nouveau 
-         * sont supprimés.
+         * Ajoute un tuple si, et seulement si, aucun tuple existant ne le domine.
          *
-         * @param packedTuple le tuple empaqueté à ajouter
-         * @return la frontière en construction
+         * @param packedTuple le tuple à ajouter
+         * @return le builder
          */
         public Builder add(long packedTuple) {
-            // Recherche de la position d'insertion
-            int insertionPoint = size;
-            for (int i = 0; i < size; i++) {
-                long packedTupleNP1 = PackedCriteria.withPayload(packedTuple, 0);
-                long packedTupleNP2 = PackedCriteria.withPayload(frontiere[i], 0);
-            
-                // Si le tuple à insérer est dominé ou égal à un tuple existant, on ne l'ajoute pas
-                if (PackedCriteria.dominatesOrIsEqual(frontiere[i], packedTuple)) {
+
+            /* 1) Un tuple déjà présent qui domine (ou ==) -> on abandonne. */
+            for (int i = 0; i < size; i++)
+                if (PackedCriteria.dominatesOrIsEqual(frontiere[i], packedTuple))
                     return this;
+
+            /* 2) Éliminer les tuples dominés par le nouveau. */
+            int newSize = 0;
+            for (int i = 0; i < size; i++)
+                if (!PackedCriteria.dominatesOrIsEqual(packedTuple,
+                        frontiere[i]))
+                    frontiere[newSize++] = frontiere[i];
+            size = newSize;
+
+            /* 3) Assurer la capacité (si size + 1 > length). */
+            if (size + 1 > frontiere.length) {
+                frontiere = Arrays.copyOf(frontiere,
+                        (int) (frontiere.length * 1.5));
+            }
+
+            /* 4) Ajouter puis trier la partie utile du tableau. */
+            frontiere[size++] = packedTuple;
+
+            // Tri à bulles des tuples selon nos critères
+            for (int i = 0; i < size - 1; i++) {
+                for (int j = 0; j < size - i - 1; j++) {
+                    long a = frontiere[j];
+                    long b = frontiere[j + 1];
+
+                    int arrComp = Integer.compare(PackedCriteria.arrMins(a), PackedCriteria.arrMins(b));
+                    if (arrComp > 0 || (arrComp == 0 && PackedCriteria.changes(a) > PackedCriteria.changes(b)) ||
+                            (arrComp == 0 && PackedCriteria.changes(a) == PackedCriteria.changes(b) &&
+                                    PackedCriteria.hasDepMins(a) && PackedCriteria.hasDepMins(b) &&
+                                    PackedCriteria.depMins(a) < PackedCriteria.depMins(b))) {
+                        // Échanger les éléments
+                        long temp = frontiere[j];
+                        frontiere[j] = frontiere[j + 1];
+                        frontiere[j + 1] = temp;
+                    }
                 }
-            
-                // on garde la position selon l'ordre lexicographique
-                if (packedTupleNP1 < packedTupleNP2) {
-                    insertionPoint = i;
-                    break;
-                }
             }
-            
-            // si requis on agrandit le tableau
-            if (size == capacity) {
-                capacity = (int) (capacity * 1.5); 
-                long[] tempFrontiere = new long[capacity];
-                System.arraycopy(frontiere, 0, tempFrontiere, 0, frontiere.length);
-                frontiere = tempFrontiere;
-            }
-            
-            // Décalage des éléments 
-            if (insertionPoint < size) {
-                System.arraycopy(frontiere, insertionPoint, frontiere, insertionPoint + 1, size - insertionPoint);
-            }
-            
-            // Insertion du nouveau tuple
-            frontiere[insertionPoint] = packedTuple;
-            size++;
-            
-            // Suppression des éléments dominés par le tuple inséré
-            int pointerIndex = 0;
-            for (int i = 0; i < size; i++) {
-                if (!PackedCriteria.dominatesOrIsEqual(packedTuple, frontiere[i]) || i == insertionPoint) {
-                    frontiere[pointerIndex++] = frontiere[i];
-                }
-            }
-            size = pointerIndex;
-            
+
             return this;
         }
 
-    
         /**
-         * Ajoute un tuple avec les critères donnés à la frontière en construction.
+         * Ajoute un tuple avec les critères donnés.
          *
-         * @param arrMins l'heure d'arrivée en minutes
+         * @param arrMins les minutes depuis minuit
          * @param changes le nombre de changements
          * @param payload la charge utile
-         * @return la frontière en construction
+         * @return le builder
          */
-        public Builder add(int arrMins, int changes, int payload){
+        public Builder add(int arrMins, int changes, int payload) {
             return add(PackedCriteria.pack(arrMins, changes, payload));
         }
 
-
         /**
-         * Ajoute tous les tuples d'un autre bâtisseur à la frontière en construction.
+         * Ajoute tous les tuples utiles d'un autre builder.
          *
-         * @param that le bâtisseur contenant les tuples à ajouter
-         * @return la frontière en construction
+         * @param that le builder à ajouter
+         * @return le builder
          */
-        public Builder addAll(Builder that){
-            for (long l : that.frontiere) {
-                this.add(l);
-            }
+        public Builder addAll(Builder that) {
+            for (int i = 0; i < that.size; i++)  // seulement la partie active
+                this.add(that.frontiere[i]);
             return this;
         }
 
-
         /**
-         * Vérifie si chaque tuple de la frontière d'un bâtisseur 
-         * est dominé ou égal à au moins un tuple de la frontière actuelle.
+         * Vérifie si la frontière de Pareto en cours domine complètement celle donnée.
          *
-         * @param that le bâtisseur contenant la frontière à vérifier
-         * @param depMins l'heure de départ à utiliser pour les tuples de l'autre bâtisseur
-         * @return true si la condition est remplie, false sinon
+         * @param that    la frontière à vérifier
+         * @param depMins la minute de départ
+         * @return true si la frontière en cours domine complètement celle donnée, false sinon
          */
-        public boolean fullyDominates(Builder that, int depMins){
-            // préserve l'immuabilité
-            Builder builder = new Builder(that);
-
-            // conversion 
-            for (int i = 0; i < builder.frontiere.length; i++) {
-                builder.frontiere[i] = PackedCriteria.withDepMins(that.frontiere[i], depMins);
-            }
-
-            // on prend tous les tuples de that
-            for (int i = 0; i < size; i++) {
+        public boolean fullyDominates(Builder that, int depMins) {
+            for (int i = 0; i < that.size; i++) {
+                long toDominate =
+                        PackedCriteria.withDepMins(that.frontiere[i], depMins);
                 boolean dominated = false;
-
-                // on prend tous les tuples de this
-                for (int j = 0; j < size; j++) {
-                    // si au moins un tuple de this domine un tuple de that alors on arrête l'itération et on prend le suivant
-                    if (PackedCriteria.dominatesOrIsEqual(this.frontiere[j], builder.frontiere[i])){
-                        dominated = true;
-                        break;
-                    }
-                }
-
-                // si on n'a trouvé aucun tuple qui se fait dominer alors on retourne directement false
-                if (!dominated){
-                    return false;
-                }
+                for (int j = 0; j < this.size && !dominated; j++)
+                    dominated = PackedCriteria.dominatesOrIsEqual(
+                            this.frontiere[j], toDominate);
+                if (!dominated) return false;
             }
-
-            // si toutes les itérations se sont bien passées, on retourne vrai
             return true;
         }
 
-
         /**
-         * Permet de parcourir en itérant chaque élément de la frontière
+         * Applique une action à chaque tuple de la frontière en cours.
          *
-         * @param action l'action à appliquer à chaque tuple
+         * @param action l'action à appliquer
          */
-        public void forEach(LongConsumer action){
-            for (int i = 0; i < size; i++) {
-                action.accept(frontiere[i]);
-            }
+        public void forEach(LongConsumer action) {
+            for (int i = 0; i < size; i++) action.accept(frontiere[i]);
         }
-
 
         /**
          * Construit la frontière de Pareto à partir des tuples de la frontière en construction.
@@ -264,8 +219,7 @@ public class ParetoFront {
          * @return la frontière de Pareto construite
          */
         public ParetoFront build() {
-            long[] tempFrontier = Arrays.copyOf(frontiere, size);
-            return new ParetoFront(tempFrontier.clone());
+            return new ParetoFront(Arrays.copyOf(frontiere, size));
         }
-    } 
+    }
 }

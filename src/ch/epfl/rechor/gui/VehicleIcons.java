@@ -1,21 +1,23 @@
 package ch.epfl.rechor.gui;
 
-import java.util.EnumMap;
-import java.util.Map;
-
 import ch.epfl.rechor.journey.Vehicle;
 import javafx.scene.image.Image;
+
+import java.nio.file.Paths;
+import java.util.EnumMap;
+import java.util.Map;
 
 /**
  * Cette classe fournit des icônes associées à des véhicules. Les icônes sont mises en cache pour éviter
  * de recharger plusieurs fois la même image à partir du disque.
- * 
+ *
  * @author Eliot Gugler
  */
 public final class VehicleIcons {
     private static final Map<Vehicle, Image> cache = new EnumMap<>(Vehicle.class);
 
-    private VehicleIcons() {} 
+    private VehicleIcons() {
+    }
 
     /**
      * Récupère l'icône associée au véhicule spécifié. Si l'icône est déjà dans le cache, elle est retournée,
@@ -25,6 +27,10 @@ public final class VehicleIcons {
      * @return L'image représentant l'icône du véhicule.
      */
     public static Image iconFor(Vehicle vehicle) {
-        return cache.computeIfAbsent(vehicle, v -> new Image(v + ".png"));
+        return cache.computeIfAbsent(vehicle, v -> {
+            String iconPath = Paths.get("resources", v.toString() + ".png").toUri().toString();
+            System.out.println("Loading icon from: " + iconPath);
+            return new Image(iconPath);
+        });
     }
 }

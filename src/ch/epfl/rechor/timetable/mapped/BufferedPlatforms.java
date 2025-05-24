@@ -1,6 +1,7 @@
 package ch.epfl.rechor.timetable.mapped;
 
 import ch.epfl.rechor.timetable.Platforms;
+
 import java.nio.ByteBuffer;
 import java.util.List;
 
@@ -21,13 +22,13 @@ public final class BufferedPlatforms implements Platforms {
      * Construit une instance de BufferedPlatforms en utilisant la table de chaînes et le buffer de données aplaties.
      *
      * @param stringTable La table des chaînes, utilisée pour déterminer les noms des voies ou quais
-     * @param buffer Le tableau d'octets contenant les données aplaties
+     * @param buffer      Le tableau d'octets contenant les données aplaties
      */
     public BufferedPlatforms(List<String> stringTable, ByteBuffer buffer) {
-        this.stringTable = List.copyOf(stringTable); 
+        this.stringTable = List.copyOf(stringTable);
         final Structure structure = new Structure(
-            new Structure.Field(NAME_ID, Structure.FieldType.U16),
-            new Structure.Field(STATION_ID, Structure.FieldType.U16) );
+                new Structure.Field(NAME_ID, Structure.FieldType.U16),
+                new Structure.Field(STATION_ID, Structure.FieldType.U16));
         this.structuredBuffer = new StructuredBuffer(structure, buffer);
     }
 

@@ -2,6 +2,7 @@ package ch.epfl.rechor;
 
 import ch.epfl.rechor.journey.Journey;
 import ch.epfl.rechor.journey.Stop;
+
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -9,28 +10,29 @@ import java.time.format.DateTimeFormatter;
 /**
  * Classe utilitaire finale et non instanciable permettant de formater
  * différents types de données au format textuel.
- * 
+ *
  * @author Eliot Gugler
  */
-public final  class FormatterFr {
+public final class FormatterFr {
+
+    private final static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("H'h'mm");
 
     // Constructeur privé pour empêcher l'instanciation
-    private FormatterFr(){}
-
+    private FormatterFr() {
+    }
 
     /**
      * Retourne la représentation textuelle d'une durée.
-     * 
+     *
      * @param duration La durée à formater
      * @return Une chaîne de caractères représentant la durée formatée
      */
-    public static String formatDuration(Duration duration){
-        long hours = duration.toHours();  
+    public static String formatDuration(Duration duration) {
+        long hours = duration.toHours();
         long minutes = duration.minusHours(hours).toMinutes();
         StringBuilder text = new StringBuilder();
 
-        // Evite de convertir des minutes en heure
-        if (hours != 0){
+        if (hours != 0) {
             text.append(hours).append(" h ");
         }
 
@@ -46,9 +48,8 @@ public final  class FormatterFr {
      * @param dateTime La date et heure à formater
      * @return Une chaîne de caractères représentant la date et l'heure formatées
      */
-    public static String formatTime(LocalDateTime dateTime){
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("H'h'mm"); 
-        return dateTime.format(formatter);  
+    public static String formatTime(LocalDateTime dateTime) {
+        return dateTime.format(formatter);
     }
 
 
@@ -59,12 +60,11 @@ public final  class FormatterFr {
      * @param stop L'arrêt dont la voie ou le quai doit être formaté
      * @return Une chaîne de caractères représentant la voie ou le quai, ou une chaîne vide
      */
-    public static String formatPlatformName(Stop stop){
-        if (stop.platformName() == null || stop.platformName().isEmpty()){ // Retourne une chaîne vide si c'est une gare ou si voie/quai est vide
+    public static String formatPlatformName(Stop stop) {
+        if (stop.platformName() == null || stop.platformName().isEmpty()) {
             return "";
         }
 
-        // Doit retourner "voie" si le premier caractère est un chiffre, ou "quai" s'il n'est pas suivi du nom du quai ou de la voie 
         return (Character.isDigit(stop.platformName().charAt(0)) ? "voie " : "quai ") + stop.platformName();
     }
 
@@ -75,15 +75,13 @@ public final  class FormatterFr {
      * @param footLeg L'étape à pied à formater
      * @return Une chaîne de caractères représentant l'étape à pied
      */
-    public static String formatLeg(Journey.Leg.Foot footLeg){
-        StringBuilder text = new StringBuilder();
-        text
-            .append(footLeg.isTransfer() ? "changement " : "trajet à pied ")
-            .append('(')
-            .append(formatDuration(footLeg.duration()))
-            .append(')');
-        
-        return text.toString();
+    public static String formatLeg(Journey.Leg.Foot footLeg) {
+        String text = (footLeg.isTransfer() ? "changement " : "trajet à pied ") +
+                '(' +
+                formatDuration(footLeg.duration()) +
+                ')';
+
+        return text;
     }
 
 
@@ -93,43 +91,37 @@ public final  class FormatterFr {
      * @param leg L'étape en transport à formater
      * @return Une chaîne de caractères représentant l'étape en transport
      */
-    public static String formatLeg(Journey.Leg.Transport leg){
+    public static String formatLeg(Journey.Leg.Transport leg) {
         StringBuilder text = new StringBuilder();
 
-        // nom de la gare de départ
         text
-            .append(formatTime(leg.depTime()))
-            .append(' ')
-            .append(leg.depStop().name());
-
-        // s'il y a une voie ou un quai de départ l'ajoute
-        if (!(formatPlatformName(leg.depStop()).isEmpty())){
-            text
-                .append(" (")
-                .append(formatPlatformName(leg.depStop()))
-                .append(')');
-        }
-
-        // nom de la gare d'arrivée
-        text
-            .append(" → ")
-            .append(leg.arrStop().name());
-
-        // s'il y a une voie ou un quai d'arrivée l'ajoute
-        if (!(formatPlatformName(leg.arrStop()).isEmpty())){
-            text
-                .append(" (arr. ")
-                .append(formatTime(leg.arrTime()))
+                .append(formatTime(leg.depTime()))
                 .append(' ')
-                .append(formatPlatformName(leg.arrStop()))
-                .append(')');
-        }
-        // S'il n'y a pas de voie ou de quai d'arrivée, ajoute juste l'heure d'arrivée
-        else{
+                .append(leg.depStop().name());
+
+        if (!(formatPlatformName(leg.depStop()).isEmpty())) {
             text
-                .append(" (arr. ")
-                .append(formatTime(leg.arrTime()))
-                .append(')');
+                    .append(" (")
+                    .append(formatPlatformName(leg.depStop()))
+                    .append(')');
+        }
+
+        text
+                .append(" → ")
+                .append(leg.arrStop().name());
+
+        if (!(formatPlatformName(leg.arrStop()).isEmpty())) {
+            text
+                    .append(" (arr. ")
+                    .append(formatTime(leg.arrTime()))
+                    .append(' ')
+                    .append(formatPlatformName(leg.arrStop()))
+                    .append(')');
+        } else {
+            text
+                    .append(" (arr. ")
+                    .append(formatTime(leg.arrTime()))
+                    .append(')');
         }
 
         return text.toString();
@@ -142,14 +134,11 @@ public final  class FormatterFr {
      * @param transportLeg L'étape en transport dont la ligne et la destination doivent être formatées
      * @return Une chaîne de caractères représentant la ligne et la destination
      */
-    public static String formatRouteDestination(Journey.Leg.Transport transportLeg){
-        StringBuilder text = new StringBuilder();
+    public static String formatRouteDestination(Journey.Leg.Transport transportLeg) {
+        String text = transportLeg.route() +
+                " Direction " +
+                transportLeg.destination();
 
-        text
-            .append(transportLeg.route())
-            .append(" Direction ")
-            .append(transportLeg.destination());
-
-        return text.toString();
+        return text;
     }
 }
