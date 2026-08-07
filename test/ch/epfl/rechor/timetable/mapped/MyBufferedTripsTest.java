@@ -4,7 +4,6 @@ import ch.epfl.rechor.timetable.Trips;
 import org.junit.jupiter.api.Test;
 
 import java.nio.ByteBuffer;
-import java.sql.Array;
 import java.util.ArrayList;
 import java.util.List;
 

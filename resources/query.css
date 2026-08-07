@@ -1,0 +1,76 @@
+/* Palette : rouge/bleu institutionnel façon CFF/SBB, fond clair */
+
+.query-root {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-border-color: #D6DCE1;
+    -fx-border-radius: 8;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(6,35,61,0.08), 6, 0, 0, 1);
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5B6670;
+    -fx-min-width: 55;
+}
+
+.stops-row,
+.time-row {
+    -fx-alignment: center-left;
+}
+
+.stop-input,
+.query-input {
+    -fx-font-size: 13px;
+    -fx-padding: 6 10 6 10;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-color: #D6DCE1;
+    -fx-border-width: 1;
+}
+
+.stop-input:focused,
+.query-input:focused {
+    -fx-border-color: #06233D;
+    -fx-border-width: 1.5;
+}
+
+.swap-button {
+    -fx-background-color: #06233D;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 4 10 4 10;
+    -fx-cursor: hand;
+}
+
+.swap-button:hover {
+    -fx-background-color: #123a5e;
+}
+
+/* Liste de suggestions d'arrêts (popup) */
+.suggestions-list {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-color: #D6DCE1;
+    -fx-border-radius: 6;
+    -fx-effect: dropshadow(gaussian, rgba(6,35,61,0.15), 8, 0, 0, 2);
+}
+
+.suggestions-list .list-cell {
+    -fx-padding: 6 10 6 10;
+    -fx-font-size: 13px;
+    -fx-background-color: white;
+    -fx-text-fill: #1A1A1A;
+}
+
+.suggestions-list .list-cell:filled:hover {
+    -fx-background-color: #EAF2FB;
+}
+
+.suggestions-list .list-cell:filled:selected {
+    -fx-background-color: #06233D;
+    -fx-text-fill: white;
+}

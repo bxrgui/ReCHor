@@ -1,0 +1,263 @@
+/* Thème sombre CFF/SBB : fond anthracite, rouge SBB comme accent.
+   Même hiérarchie visuelle que le thème clair (query.css/summary.css/detail.css),
+   uniquement la palette change. Ce fichier est appliqué à la place des feuilles
+   claires sur les mêmes racines (QueryUI, SummaryUI, DetailUI, listes de
+   suggestions) lors du basculement de thème. */
+
+/* ---------- QueryUI ---------- */
+.query-root {
+    -fx-background-color: #1C1C1E;
+    -fx-background-radius: 8;
+    -fx-border-color: #3A3A3C;
+    -fx-border-radius: 8;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 6, 0, 0, 1);
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #9A9DA3;
+    -fx-min-width: 55;
+}
+
+.stops-row,
+.time-row {
+    -fx-alignment: center-left;
+}
+
+.stop-input,
+.query-input {
+    -fx-font-size: 13px;
+    -fx-padding: 6 10 6 10;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-background-color: #2C2C2E;
+    -fx-text-fill: white;
+    -fx-border-color: #3A3A3C;
+    -fx-border-width: 1;
+}
+
+.stop-input:focused,
+.query-input:focused {
+    -fx-border-color: #EB0000;
+    -fx-border-width: 1.5;
+}
+
+.swap-button {
+    -fx-background-color: #EB0000;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 4 10 4 10;
+    -fx-cursor: hand;
+}
+
+.swap-button:hover {
+    -fx-background-color: #FF3333;
+}
+
+/* Liste de suggestions d'arrêts (popup) */
+.suggestions-list {
+    -fx-background-color: #2C2C2E;
+    -fx-background-radius: 6;
+    -fx-border-color: #3A3A3C;
+    -fx-border-radius: 6;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 8, 0, 0, 2);
+}
+
+.suggestions-list .list-cell {
+    -fx-padding: 6 10 6 10;
+    -fx-font-size: 13px;
+    -fx-background-color: #2C2C2E;
+    -fx-text-fill: white;
+}
+
+.suggestions-list .list-cell:filled:hover {
+    -fx-background-color: #3A1414;
+}
+
+.suggestions-list .list-cell:filled:selected {
+    -fx-background-color: #EB0000;
+    -fx-text-fill: white;
+}
+
+/* ---------- SummaryUI ---------- */
+.summary-root {
+    -fx-background-color: #121214;
+}
+
+.journey-list {
+    -fx-background-color: transparent;
+    -fx-padding: 8;
+}
+
+.journey-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 4 4 4 4;
+}
+
+.journey {
+    -fx-background-color: #1C1C1E;
+    -fx-background-radius: 8;
+    -fx-border-color: #3A3A3C;
+    -fx-border-radius: 8;
+    -fx-padding: 10;
+    -fx-spacing: 6;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 4, 0, 0, 1);
+}
+
+.journey-list .list-cell:filled:hover .journey {
+    -fx-border-color: #EB0000;
+    -fx-effect: dropshadow(gaussian, rgba(235,0,0,0.35), 8, 0, 0, 2);
+}
+
+.journey-list .list-cell:filled:selected .journey {
+    -fx-background-color: #2A1414;
+    -fx-border-color: #EB0000;
+    -fx-border-width: 1.5;
+}
+
+.duration {
+    -fx-alignment: center;
+    -fx-font-size: 11px;
+    -fx-text-fill: #9A9DA3;
+}
+
+.route {
+    -fx-spacing: 6;
+    -fx-padding: 2;
+}
+
+.line-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #EB0000;
+}
+
+.departure,
+.time-label {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.timeline-base {
+    -fx-stroke: #4A4A4C;
+    -fx-stroke-width: 2;
+}
+
+.dep-arr {
+    -fx-stroke: #EB0000;
+    -fx-fill: #EB0000;
+    -fx-stroke-width: 2;
+}
+
+.transfer {
+    -fx-stroke: white;
+    -fx-fill: #1C1C1E;
+    -fx-stroke-width: 1.5;
+}
+
+/* ---------- DetailUI ---------- */
+#detail {
+    -fx-fit-to-width: true;
+    -fx-fit-to-height: true;
+    -fx-background-color: #121214;
+}
+
+.detail-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.detail-content {
+    -fx-background-color: #121214;
+    -fx-padding: 8;
+}
+
+#no-journey {
+    -fx-alignment: center;
+    -fx-background-color: inherit;
+}
+
+.no-journey-text {
+    -fx-font-size: 16px;
+    -fx-fill: #9A9DA3;
+}
+
+#buttons {
+    -fx-spacing: 10;
+    -fx-padding: 12;
+    -fx-alignment: baseline-center;
+}
+
+.action-button {
+    -fx-background-color: #EB0000;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 6 16 6 16;
+    -fx-cursor: hand;
+}
+
+.action-button:hover {
+    -fx-background-color: #FF3333;
+}
+
+#legs {
+    -fx-hgap: 10;
+    -fx-vgap: 6;
+    -fx-padding: 16;
+}
+
+#legs Circle {
+    -fx-stroke: #EB0000;
+}
+
+.map-view {
+    -fx-border-color: #3A3A3C;
+    -fx-border-width: 1;
+}
+
+.departure {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-fill: white;
+}
+
+.stop-name {
+    -fx-font-size: 13px;
+    -fx-fill: white;
+}
+
+.platform-info {
+    -fx-font-size: 11px;
+    -fx-fill: #9A9DA3;
+}
+
+.leg-destination {
+    -fx-font-size: 12px;
+    -fx-fill: #9A9DA3;
+    -fx-font-style: italic;
+}
+
+.foot-leg {
+    -fx-font-size: 12px;
+    -fx-fill: #9A9DA3;
+}
+
+.intermediate-pane {
+    -fx-font-size: 11px;
+}
+
+.intermediate-stops {
+    -fx-hgap: 4;
+    -fx-vgap: 2;
+    -fx-padding: 6 0 0 8;
+}
+
+.intermediate-stop-text {
+    -fx-font-size: 11px;
+    -fx-fill: #9A9DA3;
+}

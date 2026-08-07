@@ -16,7 +16,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
 
-import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -44,48 +43,23 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
 
         ListView<Journey> list = new ListView<>();
         list.setCellFactory(v -> new JourneyCell());
+        list.getStyleClass().add("journey-list");
 
-        /*  CSS  */
-        try {
-            String css = Paths.get("resources", "summary.css").toUri().toString();
-            list.getStylesheets().add(css);
-        } catch (Exception e) {
-            System.err.println("CSS load error: " + e.getMessage());
-        }
-
-        /* Listener for when the journey list itself changes */
+        // Sélectionne le trajet le plus proche de l'heure de départ dès que la liste change
         journeysO.addListener((obsJourneys, oldJourneys, newJourneys) -> {
             list.getItems().setAll(newJourneys == null ? List.of() : newJourneys);
-            // After items are set, try to select the closest one using the current departure time.
-            Platform.runLater(() -> {
-                if (depTimeO != null && depTimeO.getValue() != null) {
-                    selectClosest(list, depTimeO.getValue());
-                } else if (!list.getItems().isEmpty()) {
-                    // Fallback if time is unexpectedly null but list is not empty
-                    // For example, select the first journey:
-                    // list.getSelectionModel().selectFirst();
-                    // list.scrollTo(0);
-                }
-            });
+            if (depTimeO != null && depTimeO.getValue() != null) {
+                Platform.runLater(() -> selectClosest(list, depTimeO.getValue()));
+            }
         });
 
-        // Handle initial state if journeysO already has a value when SummaryUI is created.
-        // The listener above will handle subsequent changes.
+        // Applique la même sélection initiale si journeysO a déjà une valeur à la création
         if (journeysO.getValue() != null) {
             list.getItems().setAll(journeysO.getValue());
-            Platform.runLater(() -> {
-                if (depTimeO != null && depTimeO.getValue() != null) {
-                    selectClosest(list, depTimeO.getValue());
-                } else if (!list.getItems().isEmpty()){
-                    // list.getSelectionModel().selectFirst();
-                    // list.scrollTo(0);
-                }
-            });
+            if (depTimeO != null && depTimeO.getValue() != null) {
+                Platform.runLater(() -> selectClosest(list, depTimeO.getValue()));
+            }
         }
-
-        /* The depTimeO.addListener that previously called selectClosest is removed.
-           Changes in depTimeO will trigger journeysO re-evaluation,
-           and the journeysO.addListener above will handle the selection. */
 
         /* Garder l'élément sélectionné centré lors du défilement manuel */
         list.getSelectionModel().selectedIndexProperty().addListener((obs, oldVal, newVal) -> {
@@ -98,6 +72,16 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
         });
 
         BorderPane root = new BorderPane(list);
+        root.getStyleClass().add("summary-root");
+
+        /*  CSS  */
+        java.net.URL cssUrl = SummaryUI.class.getResource("/summary.css");
+        if (cssUrl != null) {
+            root.getStylesheets().add(cssUrl.toExternalForm());
+        } else {
+            System.err.println("CSS load error: resource /summary.css introuvable sur le classpath");
+        }
+
         return new SummaryUI(root, list.getSelectionModel().selectedItemProperty());
     }
 

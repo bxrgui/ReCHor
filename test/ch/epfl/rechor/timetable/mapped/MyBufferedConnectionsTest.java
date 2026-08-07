@@ -49,10 +49,7 @@ public class MyBufferedConnectionsTest {
         );
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
 
-        /*
-         * connection suivante avec 1 2 et 3
-         * TODO: esque quand ils disent : "la première liaison d'une course ayant l'index 0" si c'est informatif ou à implémenter
-         */
+        // Table des liaisons suivantes : 1 -> 2 -> 3
         byte[] succbytes = hexFormat.parseHex(
                 "00 00 00 01 00 00 00 02 00 00 00 03"
         );

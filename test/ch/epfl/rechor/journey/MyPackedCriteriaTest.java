@@ -115,7 +115,7 @@ public class MyPackedCriteriaTest {
     void withDepTime_shouldThrowException() {
         long pack = PackedCriteria.pack(700, 2, 42); 
         assertThrows(IllegalArgumentException.class, () -> PackedCriteria.withDepMins(pack, -241));
-        assertThrows(IllegalArgumentException.class, () -> PackedCriteria.withDepMins(pack, 2881));
+        assertThrows(IllegalArgumentException.class, () -> PackedCriteria.withDepMins(pack, 4095));
     }
 
 

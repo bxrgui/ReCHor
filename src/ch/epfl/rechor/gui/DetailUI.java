@@ -21,6 +21,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Text;
+import javafx.scene.web.WebView;
 import javafx.stage.FileChooser;
 
 import java.awt.*;
@@ -30,7 +31,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 
 
@@ -52,12 +52,16 @@ public record DetailUI(Node rootNode) {
     static DetailUI create(ObservableValue<Journey> observableValue) {
         // Racine à laquelle on lie la feuille CSS
         StackPane root = new StackPane();
-        String css = Paths.get("resources", "detail.css").toUri().toString();
-        root.getStylesheets().add(css);
+        java.net.URL cssUrl = DetailUI.class.getResource("/detail.css");
+        if (cssUrl != null) {
+            root.getStylesheets().add(cssUrl.toExternalForm());
+        }
         root.setId("detail");
 
         // VBox pour "Aucun voyage"
-        VBox noJourneyBox = new VBox(new Text("Aucun voyage"));
+        Text noJourneyText = new Text("Aucun voyage");
+        noJourneyText.getStyleClass().add("no-journey-text");
+        VBox noJourneyBox = new VBox(noJourneyText);
         noJourneyBox.setId("no-journey");
         noJourneyBox.setAlignment(Pos.CENTER);
 
@@ -72,22 +76,35 @@ public record DetailUI(Node rootNode) {
         // StackPane groupant la Pane et le GridPane
         StackPane legsAnnotations = new StackPane(annotationsPane, legsGrid);
 
+        // Carte intégrée (Leaflet + tuiles OpenStreetMap) affichant le tracé du voyage
+        WebView mapView = new WebView();
+        mapView.setPrefHeight(260);
+        mapView.getStyleClass().add("map-view");
+        // Relaie dans la console Java les erreurs JS et les échecs de chargement de tuiles
+        // (utile pour diagnostiquer un rendu cassé du moteur WebKit embarqué de WebView).
+        mapView.getEngine().setOnError(event -> System.out.println("[map-js-error] " + event.getMessage()));
+        mapView.getEngine().setOnAlert(event -> System.out.println("[map-js] " + event.getData()));
+
         // HBox pour les boutons "Carte" et "Calendrier"
         HBox button = new HBox(10);
         button.setId("buttons");
-        Button mapButton = new Button("Carte");
+        Button mapButton = new Button("Carte (plein écran)");
         Button calendirerButton = new Button("Calendrier");
+        mapButton.getStyleClass().add("action-button");
+        calendirerButton.getStyleClass().add("action-button");
         button.getChildren().addAll(mapButton, calendirerButton);
         button.setAlignment(Pos.CENTER);
         button.setPadding(new Insets(10));
 
-        // VBox principale groupant les boutons et les trajets, avec les lignes rouges
-        VBox contentVBox = new VBox(legsAnnotations, button);
+        // VBox principale groupant les boutons, la carte et les trajets, avec les lignes rouges
+        VBox contentVBox = new VBox(legsAnnotations, mapView, button);
+        contentVBox.getStyleClass().add("detail-content");
         VBox.setVgrow(legsAnnotations, Priority.ALWAYS);
 
         // ScrollPane pour défiler
         ScrollPane scrollPane = new ScrollPane(new StackPane(contentVBox));
         scrollPane.setFitToWidth(true);
+        scrollPane.getStyleClass().add("detail-scroll");
 
         // StackPane regroupant l'affichage "Aucun voyage" et le reste dans le ScrollPane
         root.getChildren().addAll(scrollPane, noJourneyBox);
@@ -110,11 +127,13 @@ public record DetailUI(Node rootNode) {
         if (observableValue.getValue() != null) {
             journeyGrid(legsGrid, annotationsPane, observableValue.getValue());
         }
+        mapView.getEngine().loadContent(JourneyMapHtml.build(observableValue.getValue()));
 
         // Met à jour lors d'un changement de trajet sélectionné
         observableValue.addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
                 journeyGrid(legsGrid, annotationsPane, newVal);
+                mapView.getEngine().loadContent(JourneyMapHtml.build(newVal));
                 mapButton.setOnAction(e -> {
                     try {
                         openURL(observableValue.getValue());
@@ -157,6 +176,7 @@ public record DetailUI(Node rootNode) {
             // On ajoute le texte du déplacement à pied
             if (leg instanceof Journey.Leg.Foot foot) {
                 Text text = new Text(FormatterFr.formatLeg(foot));
+                text.getStyleClass().add("foot-leg");
                 GridPane.setColumnSpan(text, 2);
                 GridPane.setConstraints(text, 2, ligne);
                 legsGrid.getChildren().add(text);
@@ -173,7 +193,8 @@ public record DetailUI(Node rootNode) {
 
                 // Attribue des styles selon la feuille CSS
                 depTime.getStyleClass().add("departure");
-                depPlatform.getStyleClass().add("departure");
+                depStop.getStyleClass().add("stop-name");
+                depPlatform.getStyleClass().add("platform-info");
 
                 // Cercle pour annotations
                 Circle depCircle = new Circle(3, Color.BLACK);
@@ -192,6 +213,7 @@ public record DetailUI(Node rootNode) {
 
                 // Destination finale du transport
                 Text destination = new Text(FormatterFr.formatRouteDestination(transport));
+                destination.getStyleClass().add("leg-destination");
 
                 // On ajoute l'image et la destination plus bas pour respecter la mise en page
                 GridPane.setConstraints(image, 0, ligne + 1);
@@ -216,6 +238,9 @@ public record DetailUI(Node rootNode) {
                 Text arrTime = new Text(FormatterFr.formatTime(transport.arrTime()));
                 Text arrStop = new Text(transport.arrStop().name());
                 Text arrPlatform = new Text(FormatterFr.formatPlatformName(transport.arrStop()));
+                arrTime.getStyleClass().add("departure");
+                arrStop.getStyleClass().add("stop-name");
+                arrPlatform.getStyleClass().add("platform-info");
                 Circle arrCircle = new Circle(3, Color.BLACK);
 
                 // Ajout des éléments aux bonnes lignes et dans les 4 colonnes
@@ -280,6 +305,7 @@ public record DetailUI(Node rootNode) {
      */
     private static TitledPane stopPane(Journey.Leg.Transport transport) {
         VBox vbox = new VBox();
+        vbox.getStyleClass().add("intermediate-stops");
         // Création du texte des arrêts intermédiaires pour les éléments dépliants
         for (Leg.IntermediateStop stop : transport.intermediateStops()) {
             String sb = FormatterFr.formatTime(stop.depTime()) +
@@ -288,12 +314,15 @@ public record DetailUI(Node rootNode) {
                     " " +
                     stop.stop().name();
 
-            vbox.getChildren().add(new Text(sb));
+            Text stopText = new Text(sb);
+            stopText.getStyleClass().add("intermediate-stop-text");
+            vbox.getChildren().add(stopText);
         }
 
         // Titre de l'élément dépliant
         TitledPane pane = new TitledPane(transport.intermediateStops().size() + " arrêts, " + FormatterFr.formatDuration(transport.duration()), vbox);
         pane.setExpanded(false);
+        pane.getStyleClass().add("intermediate-pane");
         return pane;
     }
 

@@ -1,6 +1,19 @@
+/* Détail de voyage : hiérarchie horaires / gares / infos secondaires */
+
 #detail {
     -fx-fit-to-width: true;
     -fx-fit-to-height: true;
+    -fx-background-color: #FFFFFF;
+}
+
+.detail-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.detail-content {
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 8;
 }
 
 #no-journey {
@@ -8,27 +21,86 @@
     -fx-background-color: inherit;
 }
 
+.no-journey-text {
+    -fx-font-size: 16px;
+    -fx-fill: #5B6670;
+}
+
 #buttons {
-    -fx-spacing: 4;
-    -fx-padding: 2;
+    -fx-spacing: 10;
+    -fx-padding: 12;
     -fx-alignment: baseline-center;
 }
 
+.action-button {
+    -fx-background-color: #06233D;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 6 16 6 16;
+    -fx-cursor: hand;
+}
+
+.action-button:hover {
+    -fx-background-color: #123a5e;
+}
+
 #legs {
-    -fx-hgap: 2;
-    -fx-vgap: 2;
-    -fx-padding: 10;
+    -fx-hgap: 10;
+    -fx-vgap: 6;
+    -fx-padding: 16;
+}
+
+.map-view {
+    -fx-border-color: #D6DCE1;
+    -fx-border-width: 1;
 }
 
 #legs Circle {
-    -fx-stroke: black;
+    -fx-stroke: #06233D;
 }
 
+/* Horaires : gros et en gras, information la plus importante */
 .departure {
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
+    -fx-fill: #1A1A1A;
+}
+
+/* Nom de gare : hiérarchie intermédiaire */
+.stop-name {
+    -fx-font-size: 13px;
+    -fx-fill: #1A1A1A;
+}
+
+/* Voie, infos secondaires : discrètes */
+.platform-info {
+    -fx-font-size: 11px;
+    -fx-fill: #5B6670;
+}
+
+.leg-destination {
+    -fx-font-size: 12px;
+    -fx-fill: #5B6670;
+    -fx-font-style: italic;
+}
+
+.foot-leg {
+    -fx-font-size: 12px;
+    -fx-fill: #5B6670;
+}
+
+.intermediate-pane {
+    -fx-font-size: 11px;
 }
 
 .intermediate-stops {
     -fx-hgap: 4;
     -fx-vgap: 2;
+    -fx-padding: 6 0 0 8;
+}
+
+.intermediate-stop-text {
+    -fx-font-size: 11px;
+    -fx-fill: #5B6670;
 }

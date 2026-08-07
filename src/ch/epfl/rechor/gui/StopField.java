@@ -19,7 +19,7 @@ import java.util.List;
  *
  * @author Anas Bergui
  */
-public record StopField(TextField textField, ObservableValue<String> stop) {
+public record StopField(TextField textField, ObservableValue<String> stop, ListView<String> suggestionsList) {
 
     /**
      * Crée et configure un StopField lié à l'index des arrêts fourni.
@@ -36,6 +36,11 @@ public record StopField(TextField textField, ObservableValue<String> stop) {
         ListView<String> listView = new ListView<>();
         listView.setFocusTraversable(false);
         listView.setMaxHeight(240);
+        listView.getStyleClass().add("suggestions-list");
+        java.net.URL suggestionsCssUrl = StopField.class.getResource("/query.css");
+        if (suggestionsCssUrl != null) {
+            listView.getStylesheets().add(suggestionsCssUrl.toExternalForm());
+        }
 
         // Popup contenant les suggestions
         Popup popup = new Popup();
@@ -138,7 +143,7 @@ public record StopField(TextField textField, ObservableValue<String> stop) {
             }
         });
 
-        return new StopField(tf, selection);
+        return new StopField(tf, selection, listView);
     }
 
     /**

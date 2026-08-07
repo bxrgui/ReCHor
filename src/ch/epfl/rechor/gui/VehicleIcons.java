@@ -3,7 +3,9 @@ package ch.epfl.rechor.gui;
 import ch.epfl.rechor.journey.Vehicle;
 import javafx.scene.image.Image;
 
-import java.nio.file.Paths;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -28,9 +30,15 @@ public final class VehicleIcons {
      */
     public static Image iconFor(Vehicle vehicle) {
         return cache.computeIfAbsent(vehicle, v -> {
-            String iconPath = Paths.get("resources", v.toString() + ".png").toUri().toString();
-            System.out.println("Loading icon from: " + iconPath);
-            return new Image(iconPath);
+            String iconPath = "/" + v + ".png";
+            try (InputStream iconStream = VehicleIcons.class.getResourceAsStream(iconPath)) {
+                if (iconStream == null) {
+                    throw new IllegalStateException("Icone introuvable sur le classpath : " + iconPath);
+                }
+                return new Image(iconStream);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
         });
     }
 }

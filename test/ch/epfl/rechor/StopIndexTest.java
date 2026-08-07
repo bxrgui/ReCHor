@@ -12,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class StopIndexTest {
 
-    // Test data
     private static final List<String> MAIN_STOPS = List.of(
         "Mézières FR, village",
         "Mézières VD, village",
@@ -35,7 +34,6 @@ public class StopIndexTest {
     @Test
     public void testExactMatch() {
         List<String> results = stopIndex.stopsMatching("Làu", 4444);
-        System.out.println(results);
         assertEquals(List.of("Lausanne"), results);
     }
 
@@ -63,9 +61,8 @@ public class StopIndexTest {
     @Test
     public void testPartialQuery() {
         List<String> results = stopIndex.stopsMatching("mez vil", 5);
-        results.forEach(a -> System.err.println(a));
         assertEquals(4, results.size());
-        // Should be sorted by relevance
+        // Doivent être triés par pertinence
         assertEquals("Mézières FR, village", results.get(0));
         assertEquals("Mézières VD, village", results.get(1));
         assertEquals("Mézery-près-Donneloye, village", results.get(2));
@@ -88,7 +85,7 @@ public class StopIndexTest {
 
     @Test
     public void testNoDuplicates() {
-        // Both main name and alternate name point to same stop
+        // Le nom principal et le nom alternatif désignent le même arrêt
         List<String> results = stopIndex.stopsMatching("Renens", 5);
         assertEquals(1, results.size());
         assertEquals("Renens VD", results.get(0));
@@ -108,7 +105,7 @@ public class StopIndexTest {
 
     @Test
     public void testSpecialCharacters() {
-        // Test with a stop containing special characters
+        // Arrêts contenant des caractères spéciaux
         StopIndex specialStopIndex = new StopIndex(
             List.of("St-Gingolph", "St-Légier"),
             Map.of()

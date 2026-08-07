@@ -1,7 +1,7 @@
 package ch.epfl.rechor.timetable;
 
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.nio.file.Path;
@@ -20,7 +20,7 @@ public class CachedTimeTableTest {
             TimeTable original = FileTimeTable.in(Path.of("timetable"));
             TimeTable cached = new CachedTimeTable(original);
 
-            LocalDate testDate = LocalDate.of(2025, Month.MARCH, 18);
+            LocalDate testDate = LocalDate.of(2025, Month.MAY, 20);
 
             // Premier appel — déclenche le chargement depuis l'horaire original
             var trips1 = cached.tripsFor(testDate);
