@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+*.iml
+.vscode
+.classpath
+.project
+.settings
+target
+test
+smoke-test-screenshot.png
+*.md
+Dockerfile
+.dockerignore

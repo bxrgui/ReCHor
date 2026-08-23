@@ -38,11 +38,21 @@ public final class ApiServer {
 
     /**
      * Point d'entrée : lance le serveur HTTP.
+     * <p>
+     * Le port d'écoute est déterminé, par ordre de priorité : l'argument de ligne de commande,
+     * la variable d'environnement {@code PORT} (utilisée par des hébergeurs comme Railway pour
+     * imposer leur propre port), puis 8081 par défaut.
      *
-     * @param args argument optionnel : le port d'écoute (8081 par défaut)
+     * @param args argument optionnel : le port d'écoute
      */
     public static void main(String[] args) throws IOException {
-        int port = args.length > 0 ? Integer.parseInt(args[0]) : 8081;
+        int port;
+        if (args.length > 0) {
+            port = Integer.parseInt(args[0]);
+        } else {
+            String envPort = System.getenv("PORT");
+            port = (envPort != null && !envPort.isBlank()) ? Integer.parseInt(envPort) : 8081;
+        }
 
         System.out.println("Chargement de l'horaire (timetable/)...");
         TimeTable timeTable = FileTimeTable.in(Path.of("timetable"));
