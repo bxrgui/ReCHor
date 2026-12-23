@@ -135,29 +135,28 @@ public final class ParetoFront {
                         (int) (frontiere.length * 1.5));
             }
 
-            /* 4) Ajouter puis trier la partie utile du tableau. */
-            frontiere[size++] = packedTuple;
-
-            // Tri à bulles des tuples selon nos critères
-            for (int i = 0; i < size - 1; i++) {
-                for (int j = 0; j < size - i - 1; j++) {
-                    long a = frontiere[j];
-                    long b = frontiere[j + 1];
-
-                    int arrComp = Integer.compare(PackedCriteria.arrMins(a), PackedCriteria.arrMins(b));
-                    if (arrComp > 0 || (arrComp == 0 && PackedCriteria.changes(a) > PackedCriteria.changes(b)) ||
-                            (arrComp == 0 && PackedCriteria.changes(a) == PackedCriteria.changes(b) &&
-                                    PackedCriteria.hasDepMins(a) && PackedCriteria.hasDepMins(b) &&
-                                    PackedCriteria.depMins(a) < PackedCriteria.depMins(b))) {
-                        // Échanger les éléments
-                        long temp = frontiere[j];
-                        frontiere[j] = frontiere[j + 1];
-                        frontiere[j + 1] = temp;
-                    }
-                }
+            /* 4) Insérer à sa place : le tableau étant déjà trié, il suffit de
+                  décaler les tuples qui viennent après le nouveau. */
+            int i = size++;
+            while (i > 0 && comesBefore(packedTuple, frontiere[i - 1])) {
+                frontiere[i] = frontiere[i - 1];
+                i--;
             }
+            frontiere[i] = packedTuple;
 
             return this;
+        }
+
+        /**
+         * Ordre des tuples dans la frontière : heure d'arrivée croissante, puis nombre de
+         * changements croissant, puis heure de départ décroissante.
+         */
+        private static boolean comesBefore(long a, long b) {
+            int byArrival = Integer.compare(PackedCriteria.arrMins(a), PackedCriteria.arrMins(b));
+            if (byArrival != 0) return byArrival < 0;
+            int byChanges = Integer.compare(PackedCriteria.changes(a), PackedCriteria.changes(b));
+            if (byChanges != 0) return byChanges < 0;
+            return PackedCriteria.hasDepMins(a) && PackedCriteria.depMins(a) > PackedCriteria.depMins(b);
         }
 
         /**

@@ -1,7 +1,6 @@
 package ch.epfl.rechor.journey;
 
 import ch.epfl.rechor.Bits32_24_8;
-import ch.epfl.rechor.journey.PackedCriteria;
 import ch.epfl.rechor.PackedRange;
 import ch.epfl.rechor.timetable.Connections;
 import ch.epfl.rechor.timetable.TimeTable;
@@ -9,9 +8,6 @@ import ch.epfl.rechor.timetable.Transfers;
 
 import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.HashSet;
-import java.util.NoSuchElementException;
-import java.util.Set;
 
 /**
  * Implémente l'algorithme CSA (Connection Scan Algorithm) pour la recherche de voyages optimaux.
@@ -21,6 +17,7 @@ import java.util.Set;
  * @author Anas Bergui
  */
 public record Router(TimeTable timetable) {
+    private static final int UNREACHABLE = -1;
 
     /**
      * Calcule un profil contenant les voyages optimaux menant à la gare d'arrivée donnée,
@@ -35,9 +32,9 @@ public record Router(TimeTable timetable) {
         Profile.Builder prof = new Profile.Builder(timetable, departureDate, arrStationId);
         Connections links = timetable.connectionsFor(departureDate);
         Transfers moves = timetable.transfers();
+        int[] walkToDestination = walkingMinutesTo(arrStationId);
 
-
-        // --- balayage croissant (identique à l'algorithme d'origine) -----------
+        // Les liaisons sont triées par heure de départ décroissante.
         for (int id = 0, max = links.size(); id < max; ++id) {
 
             /*  ------------  Préparation de la nouvelle frontière  ------------ */
@@ -47,19 +44,11 @@ public record Router(TimeTable timetable) {
             int depStopStation = timetable.stationId(links.depStopId(id));
 
             /*  1)Marcher de l'arrivée de la connexion jusqu'à la destination  */
-            int rangeToDest = moves.arrivingAt(arrStationId);
-            for (int t = PackedRange.startInclusive(rangeToDest),
-                 end = PackedRange.endExclusive(rangeToDest);
-                 t < end; ++t) {
-
-                if (moves.depStationId(t) == arrStopStation) {
-                    int walkTime = moves.minutes(t);
-                    frontier.add(links.arrMins(id) + walkTime,           // heure d'arrivée finale
-                            0,                                              // 0 changement supplémentaire
-                            Bits32_24_8.pack(id, 0));                       // payload
-                    break; // inutile de regarder d'autres transferts, dominés
-                }
-            }
+            int walkTime = walkToDestination[arrStopStation];
+            if (walkTime != UNREACHABLE)
+                frontier.add(links.arrMins(id) + walkTime,       // heure d'arrivée finale
+                        0,                                          // 0 changement supplémentaire
+                        Bits32_24_8.pack(id, 0));                   // payload
 
             /*  2)Poursuivre dans le même véhicule (même trip)                 */
             ParetoFront.Builder onSameTrip = prof.forTrip(links.tripId(id));
@@ -78,6 +67,9 @@ public record Router(TimeTable timetable) {
                     }
                 });
             }
+
+            // Cette liaison ne mène pas à la destination : rien à propager.
+            if (frontier.isEmpty()) continue;
 
             /*  --------  Enregistrement sur le trip courant  -------- */
             ParetoFront.Builder tripHolder = prof.forTrip(links.tripId(id));
@@ -119,5 +111,21 @@ public record Router(TimeTable timetable) {
         return prof.build();
     }
 
+    /**
+     * Calcule une fois pour toutes la durée de marche de chaque gare vers la destination, plutôt
+     * que de parcourir la liste des changements à chaque liaison (il y en a ~2,7 millions par jour).
+     *
+     * @param arrStationId l'identifiant de la gare d'arrivée
+     * @return un tableau indexé par gare, contenant {@link #UNREACHABLE} si la marche est impossible
+     */
+    private int[] walkingMinutesTo(int arrStationId) {
+        Transfers transfers = timetable.transfers();
+        int[] minutes = new int[timetable.stations().size()];
+        Arrays.fill(minutes, UNREACHABLE);
 
+        int range = transfers.arrivingAt(arrStationId);
+        for (int t = PackedRange.startInclusive(range); t < PackedRange.endExclusive(range); ++t)
+            minutes[transfers.depStationId(t)] = transfers.minutes(t);
+        return minutes;
+    }
 }
