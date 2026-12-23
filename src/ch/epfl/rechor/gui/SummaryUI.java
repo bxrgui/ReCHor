@@ -233,9 +233,7 @@ public record SummaryUI(Node rootNode, ObservableValue<Journey> selectedJourneyO
                     .findFirst()
                     .ifPresent(t -> {
                         vehicleIcon.setImage(VehicleIcons.iconFor(t.vehicle()));
-                        String dest = t.destination().toLowerCase().contains("gare")
-                                ? t.destination() : t.destination() + ", gare";
-                        lineLabel.setText(t.route().toLowerCase() + " Direction " + dest);
+                        lineLabel.setText(FormatterFr.formatRouteDestination(t));
                     });
 
             /* ---- Heures & durée ---- */

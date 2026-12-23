@@ -320,7 +320,8 @@ public record DetailUI(Node rootNode) {
         }
 
         // Titre de l'élément dépliant
-        TitledPane pane = new TitledPane(transport.intermediateStops().size() + " arrêts, " + FormatterFr.formatDuration(transport.duration()), vbox);
+        int stopCount = transport.intermediateStops().size();
+        TitledPane pane = new TitledPane(stopCount + (stopCount == 1 ? " arrêt, " : " arrêts, ") + FormatterFr.formatDuration(transport.duration()), vbox);
         pane.setExpanded(false);
         pane.getStyleClass().add("intermediate-pane");
         return pane;

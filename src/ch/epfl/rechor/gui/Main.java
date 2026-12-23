@@ -20,6 +20,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -193,7 +194,7 @@ public final class Main extends Application {
         BorderPane leftPane = new BorderPane();
         leftPane.setTop(queryNode);
         leftPane.setCenter(summaryNode);
-        leftPane.setPrefWidth(380);
+        leftPane.setPrefWidth(440);
 
         BorderPane mainPane = new BorderPane();
         mainPane.setLeft(leftPane);
@@ -207,6 +208,7 @@ public final class Main extends Application {
 
         // Configuration du style
         VBox root = new VBox(topBar, mainPane);
+        VBox.setVgrow(mainPane, Priority.ALWAYS);
         root.setPadding(new Insets(0));
 
         // Racines auxquelles les feuilles de style query/summary/detail sont attachées :
@@ -274,28 +276,8 @@ public final class Main extends Application {
 
         // Donner le focus au champ de l'arrêt de départ après l'affichage de l'UI
         Platform.runLater(() -> {
-            // Utiliser une méthode alternative pour obtenir le focus sur le champ de départ
-            try {
-
-                // Option 1: Chercher dans la racine directement
-                Node rootNode = queryUI.rootNode();
-                if (rootNode instanceof Parent parent) {
-                }
-
-                // Option 2: Utiliser le selecteur CSS
-                Node depStopNode = scene.getRoot().lookup("#depStop");
-                if (depStopNode != null) {
-                    depStopNode.requestFocus();
-                } else {
-                    // Essayons de donner le focus au premier TextField trouvé
-                    Node anyTextField = scene.getRoot().lookup("TextField");
-                    if (anyTextField != null) {
-                        anyTextField.requestFocus();
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            Node depStopNode = scene.lookup("#depStop");
+            if (depStopNode != null) depStopNode.requestFocus();
         });
     }
-} 
+}
