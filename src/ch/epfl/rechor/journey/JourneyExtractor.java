@@ -37,18 +37,11 @@ public final class JourneyExtractor {
      */
     public static List<Journey> journeys(Profile profile, int depStationId) {
         List<Journey> journeys = new ArrayList<>();
-        ParetoFront initialPF = profile.forStation(depStationId);
         Connections connections = profile.connections();
         Trips trips = profile.trips();
 
-        initialPF.forEach(criteria -> {
-            int depTime = PackedCriteria.depMins(criteria);
-            int arrTime = PackedCriteria.arrMins(criteria);
-            Journey journey = buildJourney(profile, depStationId, depTime, arrTime, connections, trips);
-            if (journey != null) {
-                journeys.add(journey);
-            }
-        });
+        profile.forStation(depStationId).forEach(criteria ->
+                journeys.add(buildJourney(profile, depStationId, criteria, connections, trips)));
 
         journeys.sort(Comparator.comparing(Journey::depTime)
                 .thenComparing(Journey::arrTime));
@@ -56,130 +49,108 @@ public final class JourneyExtractor {
     }
 
     /**
-     * Reconstruit un trajet à partir des paramètres donnés en s'assurant que les segments de trajet alternent :
-     * après le premier segment, un segment en transport est toujours précédé d'un segment à pied.
+     * Reconstruit le voyage correspondant à un tuple de la frontière de Pareto de la gare de départ.
      * <p>
-     * Lors de la première itération, si la station d'embarquement candidate est la même que la station de départ,
-     * aucun segment à pied n'est ajouté (cela représente simplement l'attente). Lors des itérations suivantes,
-     * un segment à pied est toujours inséré — même si la station est identique — pour garantir l'alternance.
+     * La charge utile du tuple désigne la première liaison à prendre et le nombre d'arrêts à laisser
+     * passer. À chaque descente de véhicule, la suite du voyage est donnée par le tuple de la gare
+     * atteinte ayant la même heure d'arrivée finale et un changement de moins. Suivre ces deux
+     * critères (et pas seulement l'heure d'arrivée) garantit que le voyage obtenu est bien celui
+     * que le tuple de départ décrit.
      *
-     * @param profile      le profil de voyage
-     * @param depStationId l'identifiant de la station de départ
-     * @param depTime      l'heure de départ en minutes depuis minuit
-     * @param arrTime      l'heure d'arrivée cible globale (en minutes depuis minuit)
-     * @param connections  les correspondances disponibles
-     * @param trips        les informations sur les trajets
-     * @return un trajet s'il comporte au moins un segment; null sinon.
+     * @param profile       le profil de voyage
+     * @param depStationId  l'identifiant de la station de départ
+     * @param firstCriteria le tuple de la frontière de la gare de départ à reconstruire
+     * @param connections   les liaisons du jour
+     * @param trips         les courses du jour
+     * @return le voyage correspondant
      */
-    private static Journey buildJourney(Profile profile, int depStationId, int depTime, int arrTime,
+    private static Journey buildJourney(Profile profile, int depStationId, long firstCriteria,
                                         Connections connections, Trips trips) {
 
         TimeTable tt = profile.timeTable();
-        List<Journey.Leg> legs = new ArrayList<>();
         LocalDate date = profile.date();
+        List<Journey.Leg> legs = new ArrayList<>();
 
+        int arrTime = PackedCriteria.arrMins(firstCriteria);
+        int remainingChanges = PackedCriteria.changes(firstCriteria);
+
+        long criteria = firstCriteria;
+        int currentStation = depStationId;
         int currentStop = depStationId;
-        int currentTime = depTime;
+        int currentTime = PackedCriteria.depMins(firstCriteria);
 
-        while (currentTime < arrTime) {
-            ParetoFront pf = profile.forStation(currentStop);
-            long candidate = findNextCriteria(pf, currentTime, arrTime);
+        while (true) {
+            int connectionId = connectionId(criteria);
+            int depStopId = connections.depStopId(connectionId);
+            int boardingStation = tt.stationId(depStopId);
 
-            if (candidate == -1)
-                break;
+            // Une étape à pied sépare toujours deux véhicules, même au sein d'une gare ;
+            // au départ, elle n'existe que si l'on embarque dans une autre gare.
+            if (!legs.isEmpty() || currentStation != boardingStation)
+                addFootLeg(legs, tt, date, currentStop, currentTime, depStopId);
 
-            int candidateConnId = connectionId(candidate);
-            int candidateDepTime = connections.depMins(candidateConnId);
-            int candidateBoardingStation = tt.stationId(connections.depStopId(candidateConnId));
-            int footLegToTime;
-            boolean isTransfer = !legs.isEmpty() && (currentStop == candidateBoardingStation);
+            Journey.Leg.Transport transport = transportLeg(tt, date, connections, trips,
+                    connectionId, numberOfIntermediateStops(criteria));
+            legs.add(transport);
 
-            if (isTransfer) {
-                long earliestCandidate = findEarliestCriteria(pf, currentTime);
-                if (earliestCandidate != -1) {
-                    int earliestDepTime = PackedCriteria.depMins(earliestCandidate);
-                    footLegToTime = Math.min(earliestDepTime, candidateDepTime);
-                } else {
-                    footLegToTime = candidateDepTime;
-                }
-            } else {
-                footLegToTime = candidateDepTime;
-            }
+            int lastConnectionId = connectionId;
+            for (int i = 0; i < numberOfIntermediateStops(criteria); i++)
+                lastConnectionId = connections.nextConnectionId(lastConnectionId);
+            currentStop = connections.arrStopId(lastConnectionId);
+            currentStation = tt.stationId(currentStop);
+            currentTime = connections.arrMins(lastConnectionId);
 
-            try {
-                if (legs.isEmpty()) {
-                    if (currentStop != candidateBoardingStation) {
-                        addFootLeg(legs, tt, date, currentStop, currentTime, candidateBoardingStation, footLegToTime);
-                    }
-                } else {
-                    addFootLeg(legs, tt, date, currentStop, currentTime, candidateBoardingStation, footLegToTime);
-                }
-            } catch (IllegalArgumentException e) {
-                continue;
-            }
-
-            currentStop = candidateBoardingStation;
-            currentTime = candidateDepTime;
-
-            int tripId = connections.tripId(candidateConnId);
-            Stop depStop = createStop(tt, connections.depStopId(candidateConnId));
-
-            int intermediateCount = numberOfIntermediateStops(candidate);
-            List<Journey.Leg.IntermediateStop> intermediateStops = new ArrayList<>();
-            int currentConnId = candidateConnId;
-
-            for (int i = 0; i < intermediateCount; i++) {
-                int arrivalConnId = currentConnId;
-                int departureConnId = connections.nextConnectionId(currentConnId);
-
-                int intermediateStopId = connections.arrStopId(arrivalConnId);
-                int arrivalMinutes = connections.arrMins(arrivalConnId);
-                int departureMinutes = connections.depMins(departureConnId);
-
-                if (departureMinutes < arrivalMinutes) {
-                    departureMinutes = arrivalMinutes;
-                }
-
-                Stop stop = createStop(tt, intermediateStopId);
-                LocalDateTime stopArrTime = minutesToLocalDateTime(arrivalMinutes, date);
-                LocalDateTime stopDepTime = minutesToLocalDateTime(departureMinutes, date);
-
-                intermediateStops.add(new Journey.Leg.IntermediateStop(stop, stopArrTime, stopDepTime));
-                currentConnId = departureConnId;
-            }
-
-            int finalConnId = currentConnId;
-
-            int transportArrTime = connections.arrMins(finalConnId);
-            int transportArrivalStation = tt.stationId(connections.arrStopId(finalConnId));
-            Stop arrStop = createStop(tt, connections.arrStopId(finalConnId));
-            String routeName = tt.routes().name(trips.routeId(tripId));
-            Vehicle routeVehicle = tt.routes().vehicle(trips.routeId(tripId));
-
-            Journey.Leg.Transport transportLeg = new Journey.Leg.Transport(
-                    depStop,
-                    minutesToLocalDateTime(currentTime, date),
-                    arrStop,
-                    minutesToLocalDateTime(transportArrTime, date),
-                    intermediateStops,
-                    routeVehicle,
-                    routeName,
-                    trips.destination(tripId)
-            );
-            legs.add(transportLeg);
-
-            currentStop = transportArrivalStation;
-            currentTime = transportArrTime;
+            if (remainingChanges == 0) break;
+            remainingChanges--;
+            criteria = profile.forStation(currentStation).get(arrTime, remainingChanges);
         }
 
-        try {
-            if (currentStop != profile.arrStationId() && currentTime < arrTime) {
-                addFootLeg(legs, tt, date, currentStop, currentTime, profile.arrStationId(), arrTime);
-            }
-            return legs.isEmpty() ? null : new Journey(legs);
-        } catch (IllegalArgumentException e) {
-            return null;
+        if (currentStation != profile.arrStationId())
+            addFootLeg(legs, tt, date, currentStop, currentTime, profile.arrStationId());
+
+        return new Journey(legs);
+    }
+
+    /**
+     * Construit l'étape en véhicule commençant par la liaison donnée.
+     *
+     * @param tt                l'horaire
+     * @param date              la date du voyage
+     * @param connections       les liaisons du jour
+     * @param trips             les courses du jour
+     * @param firstConnectionId la première liaison de l'étape
+     * @param stopsToSkip       le nombre d'arrêts à laisser passer avant de descendre
+     * @return l'étape en véhicule
+     */
+    private static Journey.Leg.Transport transportLeg(TimeTable tt, LocalDate date,
+                                                      Connections connections, Trips trips,
+                                                      int firstConnectionId, int stopsToSkip) {
+        List<Journey.Leg.IntermediateStop> intermediateStops = new ArrayList<>();
+        int connectionId = firstConnectionId;
+
+        for (int i = 0; i < stopsToSkip; i++) {
+            int nextConnectionId = connections.nextConnectionId(connectionId);
+            int arrival = connections.arrMins(connectionId);
+            int departure = Math.max(arrival, connections.depMins(nextConnectionId));
+
+            intermediateStops.add(new Journey.Leg.IntermediateStop(
+                    createStop(tt, connections.arrStopId(connectionId)),
+                    minutesToLocalDateTime(arrival, date),
+                    minutesToLocalDateTime(departure, date)));
+            connectionId = nextConnectionId;
         }
+
+        int tripId = connections.tripId(firstConnectionId);
+        int routeId = trips.routeId(tripId);
+        return new Journey.Leg.Transport(
+                createStop(tt, connections.depStopId(firstConnectionId)),
+                minutesToLocalDateTime(connections.depMins(firstConnectionId), date),
+                createStop(tt, connections.arrStopId(connectionId)),
+                minutesToLocalDateTime(connections.arrMins(connectionId), date),
+                intermediateStops,
+                tt.routes().vehicle(routeId),
+                tt.routes().name(routeId),
+                trips.destination(tripId));
     }
 
     /**
@@ -191,10 +162,9 @@ public final class JourneyExtractor {
      * @param fromStopId identifiant de la station de départ du segment à pied
      * @param fromTime   heure de départ (en minutes depuis minuit)
      * @param toStopId   identifiant de la station d'arrivée du segment à pied
-     * @param toTime     heure d'arrivée (en minutes depuis minuit)
      */
     private static void addFootLeg(List<Journey.Leg> legs, TimeTable tt, LocalDate date,
-                                   int fromStopId, int fromTime, int toStopId, int toTime) {
+                                   int fromStopId, int fromTime, int toStopId) {
 
         Transfers transfers = tt.transfers();
         int fromStationId = tt.stationId(fromStopId);
@@ -272,78 +242,4 @@ public final class JourneyExtractor {
     private static int numberOfIntermediateStops(long criteria) {
         return Bits32_24_8.unpack8(PackedCriteria.payload(criteria));
     }
-
-    /**
-     * Recherche dans le Pareto front le prochain candidat avec une heure de départ
-     * supérieure ou égale à currentTime et une heure d'arrivée inférieure ou égale à targetArrTime.
-     * En cas d'égalité des heures de départ, privilégie celui avec le moins de changements.
-     *
-     * @param pf            le Pareto front pour une station donnée
-     * @param currentTime   l'heure de départ actuelle (en minutes)
-     * @param targetArrTime l'heure d'arrivée cible globale (en minutes)
-     * @return les critères sélectionnés ou -1 si aucun n'est trouvé.
-     */
-    private static long findNextCriteria(ParetoFront pf, int currentTime, int targetArrTime) {
-        long[] bestCriteria = {-1};
-        int[] bestDepTime = {Integer.MAX_VALUE};
-        int[] bestChanges = {Integer.MAX_VALUE};
-
-        pf.forEach(criteria -> {
-            int depTime = PackedCriteria.depMins(criteria);
-            int arrTime = PackedCriteria.arrMins(criteria);
-            int changes = PackedCriteria.changes(criteria);
-
-            if (depTime >= currentTime && arrTime <= targetArrTime) {
-                // Si on trouve un départ plus tôt, on le prend quoi qu'il arrive
-                if (depTime < bestDepTime[0]) {
-                    bestDepTime[0] = depTime;
-                    bestChanges[0] = changes;
-                    bestCriteria[0] = criteria;
-                }
-                // Si même heure de départ, on prend celui avec le moins de changements
-                else if (depTime == bestDepTime[0] && changes < bestChanges[0]) {
-                    bestChanges[0] = changes;
-                    bestCriteria[0] = criteria;
-                }
-            }
-        });
-        return bestCriteria[0];
-    }
-
-    /**
-     * Recherche les critères correspondant à l'heure de départ la plus proche et supérieure ou égale à currentTime.
-     * En cas d'égalité des heures de départ, privilégie celui avec le moins de changements.
-     *
-     * @param pf          le Pareto front pour une station donnée
-     * @param currentTime l'heure de départ actuelle (en minutes)
-     * @return les critères sélectionnés ou -1 si aucun n'est trouvé.
-     */
-    private static long findEarliestCriteria(ParetoFront pf, int currentTime) {
-        long[] bestCriteria = {-1};
-        int[] bestDepTime = {Integer.MAX_VALUE};
-        int[] bestChanges = {Integer.MAX_VALUE};
-
-        pf.forEach(criteria -> {
-            int depTime = PackedCriteria.depMins(criteria);
-            int changes = PackedCriteria.changes(criteria);
-
-            if (depTime >= currentTime) {
-                // Si on trouve un départ plus tôt, on le prend quoi qu'il arrive
-                if (depTime < bestDepTime[0]) {
-                    bestDepTime[0] = depTime;
-                    bestChanges[0] = changes;
-                    bestCriteria[0] = criteria;
-                }
-                // Si même heure de départ, on prend celui avec le moins de changements
-                else if (depTime == bestDepTime[0] && changes < bestChanges[0]) {
-                    bestChanges[0] = changes;
-                    bestCriteria[0] = criteria;
-                }
-            }
-        });
-        return bestCriteria[0];
-    }
-
 }
-
-

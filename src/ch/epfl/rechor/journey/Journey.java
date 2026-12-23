@@ -33,9 +33,10 @@ public record Journey(List<Leg> legs) {
             // Vérification alternance transport/marche
             Preconditions.checkArgument(!(currentLeg instanceof Leg.Transport && lastLeg instanceof Leg.Transport));
             Preconditions.checkArgument(!(currentLeg instanceof Leg.Foot && lastLeg instanceof Leg.Foot));
+            // Chaque étape part de là où la précédente s'est arrêtée, et pas avant son arrivée
+            Preconditions.checkArgument(!currentLeg.depTime().isBefore(lastLeg.arrTime()));
+            Preconditions.checkArgument(lastLeg.arrStop().equals(currentLeg.depStop()));
             lastLeg = currentLeg;
-            Preconditions.checkArgument((currentLeg.depTime().isBefore(currentLeg.arrTime()))
-                    || (lastLeg.arrStop().equals(currentLeg.depStop())));
         }
     }
 
