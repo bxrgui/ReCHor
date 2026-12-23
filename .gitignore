@@ -14,3 +14,6 @@ target/
 
 # Compiled classes
 *.class
+
+# Output of VisualCheckDemo
+smoke-test-screenshot.png
