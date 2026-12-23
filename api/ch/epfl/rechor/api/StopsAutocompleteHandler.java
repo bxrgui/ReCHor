@@ -41,6 +41,11 @@ final class StopsAutocompleteHandler implements HttpHandler {
             }
         }
 
+        if (max < 0) {
+            ApiServer.sendError(exchange, 400, "Paramètre 'max' invalide");
+            return;
+        }
+
         List<String> results = stopIndex.stopsMatching(q, max);
         ApiServer.sendJson(exchange, 200,
                 new Json.JArray(results.stream().map(Json.JString::new).map(j -> (Json) j).toList()));

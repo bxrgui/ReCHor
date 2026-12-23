@@ -12,12 +12,13 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Gère les trois routes sous /api/journeys :
@@ -34,7 +35,10 @@ final class JourneysHandler implements HttpHandler {
     private final TimeTable timeTable;
     private final Router router;
     private final JourneyStore journeyStore;
-    private final Map<String, Profile> profileCache = new ConcurrentHashMap<>();
+    /** Un profil pèse une dizaine de Mo : on ne garde que les plus récemment utilisés. */
+    private static final int MAX_CACHED_PROFILES = 8;
+    private final Map<String, Profile> profileCache =
+            Collections.synchronizedMap(new LruCache<>(MAX_CACHED_PROFILES));
 
     JourneysHandler(TimeTable timeTable, Router router, JourneyStore journeyStore) {
         this.timeTable = timeTable;
@@ -107,7 +111,18 @@ final class JourneysHandler implements HttpHandler {
         }
 
         String cacheKey = date + "_" + arrStationId;
-        Profile profile = profileCache.computeIfAbsent(cacheKey, k -> router.profile(date, arrStationId));
+        Profile profile;
+        try {
+            // Calcul hors du verrou de la table, pour ne pas bloquer les recherches déjà en cache
+            profile = profileCache.get(cacheKey);
+            if (profile == null) {
+                profile = router.profile(date, arrStationId);
+                profileCache.put(cacheKey, profile);
+            }
+        } catch (UncheckedIOException e) {
+            ApiServer.sendError(exchange, 404, "Aucun horaire disponible pour le " + date);
+            return;
+        }
 
         List<Journey> journeys;
         try {

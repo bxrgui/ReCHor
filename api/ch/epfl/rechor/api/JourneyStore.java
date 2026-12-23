@@ -2,9 +2,10 @@ package ch.epfl.rechor.api;
 
 import ch.epfl.rechor.journey.Journey;
 
+import java.util.Collections;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Registre en mémoire des voyages renvoyés par une recherche, associés à un identifiant
@@ -15,7 +16,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * (recherche, puis export) sur un même résultat.
  */
 final class JourneyStore {
-    private final ConcurrentHashMap<String, Journey> journeysById = new ConcurrentHashMap<>();
+    private static final int MAX_JOURNEYS = 10_000;
+    private final Map<String, Journey> journeysById =
+            Collections.synchronizedMap(new LruCache<>(MAX_JOURNEYS));
 
     String put(Journey journey) {
         String id = UUID.randomUUID().toString();
