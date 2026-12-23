@@ -1,60 +1,95 @@
-# ReCHor — Multi-Criteria Public Transport Route Planner
+# ReCHor: Swiss public transport route planner
 
-ReCHor is a multi-objective route planning system developed as part of EPFL CS-108.
+[![Build & Test](https://github.com/bxrgui/ReCHor/actions/workflows/build.yml/badge.svg)](https://github.com/bxrgui/ReCHor/actions/workflows/build.yml)
 
-It computes Pareto-optimal journeys across Swiss public transport timetable data (offline), optimizing departure time, arrival time and number of transfers.
+ReCHor finds **every Pareto-optimal journey** between two Swiss stops on a given day, weighing three
+criteria at once: leave as late as possible, arrive as early as possible, change as little as
+possible. A journey is kept only if no other one is at least as good on all three. It runs entirely offline on the real
+Swiss timetable (33,377 stations, about 2.7 million connections per day), in plain Java 21 with a
+JavaFX interface and a small REST API.
 
-## Key Features
+![EPFL to Gruyères, 4 changes](docs/screenshot-light.png)
 
-- Multi-criteria Pareto-optimal search
-- Time-dependent routing engine
-- Offline dataset processing (no API calls)
-- Modular object-oriented architecture
-- iCalendar export
-- Map visualization support
+## How it works
 
-## Algorithmic Perspective
+**Routing.** [`Router`](src/ch/epfl/rechor/journey/Router.java) implements the *Connection Scan
+Algorithm* in its profile variant. It scans the day's connections once, from the last departure to
+the first, and keeps a Pareto front per station and per trip. For each connection there are three
+ways to go on: walk to the destination, stay on board, or change vehicle. A single scan answers the
+query from *every* station to the destination, at *every* departure time.
 
-The routing engine computes Pareto-optimal journeys under multiple constraints.
-A journey is retained only if it is not dominated across all optimization criteria.
+**Pareto fronts in 64 bits.** A journey candidate (departure, arrival, changes, and the first
+connection to take) is packed into one `long`
+([`PackedCriteria`](src/ch/epfl/rechor/journey/PackedCriteria.java)). A Zürich HB query holds over
+1.1 million of them in plain `long[]` arrays, with no object per candidate.
 
-This project explores multi-objective optimization and decision-making systems over time-dependent graphs.
+**Memory-mapped timetable.** The timetable is stored as flat binary files, mapped into memory and
+read in place through typed views
+([`timetable/mapped`](src/ch/epfl/rechor/timetable/mapped)), so only the string table is loaded up front.
 
-## Technologies
+**Journey reconstruction.** [`JourneyExtractor`](src/ch/epfl/rechor/journey/JourneyExtractor.java)
+turns a candidate back into a full itinerary by following, at each change, the candidate with the
+same final arrival time and one change fewer.
 
-- Java
-- Object-Oriented Programming
-- Data Structures
-- Algorithm Design
-- Unit Testing
-
-## Collaboration
-
-Developed in collaboration with a teammate as part of EPFL coursework.
-This repository contains a cleaned academic version for portfolio purposes.
-
-## Build & Run
-
-Requires JDK 21.
-
-**With Maven** (recommended):
-```bash
-mvn compile
-mvn javafx:run
-mvn test
+```
+timetable/*.bin ──► FileTimeTable ──► Router ──► Profile ──► JourneyExtractor ──► JavaFX interface
+                    (memory-mapped)   (one scan)  (Pareto                     ├──► REST API
+                                                   fronts)                    └──► iCalendar, GeoJSON
 ```
 
-**Without Maven** (manual, requires the JavaFX 21 SDK jars on your machine):
-```bash
-javac -d out --release 21 --module-path <path-to-javafx-jars> \
-    --add-modules javafx.controls,javafx.graphics \
-    $(find src -name "*.java")
+## Correctness and performance
 
-java --module-path out:<path-to-javafx-jars> \
-    --add-modules javafx.controls,javafx.graphics \
-    -m ch.epfl.rechor/ch.epfl.rechor.gui.Main
+The router is tested on the real timetable, not only on toy data
+([`RouterTest`](test/ch/epfl/rechor/journey/RouterTest.java)):
+
+- earliest arrivals are compared with an independent forward scan that knows nothing about Pareto fronts;
+- every reconstructed journey must match the departure, arrival and number of changes of its candidate;
+- no front may contain a dominated candidate.
+
+Two changes made the router faster without altering its results: walking times to the destination
+are computed once instead of being searched for at each connection, and new candidates are inserted
+in place instead of re-sorting the whole front.
+
+| Destination | Before | After |
+|---|---|---|
+| Zürich HB | 10.2 s | 2.9 s |
+| Lausanne | 5.2 s | 2.7 s |
+| Gruyères | 2.9 s | 2.0 s |
+
+<sub>Full-network profile for 20 May 2025. Median over several series, each taking the best of 3 runs, OpenJDK 21 on a 2-core cloud VM.</sub>
+
+## Run it
+
+Requires JDK 21 and Maven. Run the commands from the project root.
+
+```bash
+mvn compile javafx:run   # desktop app
+mvn test                 # test suite
 ```
 
-Note: the app loads its stylesheets and icons from the `resources/` folder using
-a path relative to the working directory, so run these commands from the
-project root.
+The timetable in this repository covers **19 to 25 May 2025**. The app starts on a date in that week.
+The embedded map needs an internet connection; everything else works offline.
+
+### REST API
+
+```bash
+docker build -t rechor . && docker run -p 8081:8081 rechor
+curl "http://localhost:8081/api/journeys?from=Lausanne&to=Lugano&date=2025-05-20&time=08:00"
+```
+
+Stop autocompletion, iCalendar and GeoJSON export are described in [api/README.md](api/README.md).
+
+## Known limitations
+
+- The first search towards a new destination briefly freezes the desktop interface, because the
+  profile is computed on the JavaFX thread. Later searches to the same destination are cached.
+- The timetable is fixed: there is no real-time data, and only the seven days above are available.
+
+## Credits
+
+Built by Anas Bergui and [Eliot Gugler](https://github.com/AxiZoo) for the EPFL course *CS-108, Practice of object-oriented
+programming* (spring 2025). The authors of each class are given in its Javadoc. The project design,
+the timetable files and part of the test suite come from the course. The REST API, the embedded map,
+the dark theme and the Docker image were added afterwards.
+
+If you are taking CS-108, please do not copy this code: EPFL's plagiarism rules apply.
